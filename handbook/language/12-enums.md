@@ -33,7 +33,13 @@ a = Signal.red
 for step in range(0, 4):
     print(step, ": ", a, " (", i64(a), ")")
     a = next(a)
-print(Signal(1) iferr Signal.red, " ", Signal(9) iferr Signal.red)
+value, err = Signal(1)
+if err != nil:
+    value = Signal.red
+value2, err = Signal(9)
+if err != nil:
+    value2 = Signal.red
+print(value, " ", value2)
 ```
 
 ```الناتج
@@ -48,7 +54,7 @@ yellow red
 
 ```ميم
 enum day:
-    sbt
+    seven
     one
     two
 
@@ -59,7 +65,7 @@ print(hours, " ", hours[day.one])
 ```
 
 ```الناتج
-{sbt: 8, one: 7, two: 6} 7
+{seven: 8, one: 7, two: 6} 7
 ```
 
 
@@ -70,21 +76,24 @@ print(hours, " ", hours[day.one])
 enum state: u16
     done = 200
     NotFound = 404
-    khta_alkhadm = 500
+    server_error = 500
 enum dir: i8
     left = -1
-    wst
+    middle
     right
 hh = state.NotFound
-print(hh, " ", i64(hh), " ", size_of(state), " ", state(500) iferr state.done)
+value, err = state(500)
+if err != nil:
+    value = state.done
+print(hh, " ", i64(hh), " ", size_of(state), " ", value)
 for a in dir:
     print(a, " = ", i64(a))
 ```
 
 ```الناتج
-NotFound 404 2 khta_alkhadm
+NotFound 404 2 server_error
 left = -1
-wst = 0
+middle = 0
 right = 1
 ```
 
@@ -110,14 +119,14 @@ enum color: u8
 
 ```ميم
 enum shape:
-    circle(nq f64)
+    circle(radius f64)
     rect(z f64, t f64)
     point_only
 
 func area(sh shape) f64:
     match sh:
-        case shape.circle(nq):
-            return 3.14159 * nq * nq
+        case shape.circle(radius):
+            return 3.14159 * radius * radius
         case shape.rect(z, t):
             return z * t
         case shape.point_only:
@@ -145,17 +154,17 @@ enum result:
 func show(n result) void:
     match n:
         case result.passed(q):
-            print("نجح:", q)
+            print("passed:", q)
         case result.fail(_, code):
-            print("فشل:", code)
+            print("failed:", code)
 
 show(result.passed(42))
-show(result.fail("خطأ", 404))
+show(result.fail("error", 404))
 ```
 
 ```الناتج
-نجح:42
-فشل:404
+passed:42
+failed:404
 ```
 
 **القيود المعروفة.** لا ترتيب (`<`) بين الأعضاء بلا `impl Comparable`. و`==` بين قيمتين موسومتين تلزمها
@@ -172,7 +181,7 @@ enum Signal:
 a = Signal.red
 match a:
     case Signal.red:
-        print("قف")
+        print("stop")
 ```
 
 ```خطأ

@@ -25,13 +25,13 @@
 **الهدف:** أن تطبع نصاً وأعداداً، وتعرف أن `print` تأخذ قيماً كثيرة.
 
 ```ميم
-print("مرحبا بالعالم")
-print("عمري ", 12, " سنة")
+print("hello world")
+print("my age ", 12, " years")
 ```
 
 ```الناتج
-مرحبا بالعالم
-عمري 12 سنة
+hello world
+my age 12 years
 ```
 
 
@@ -66,16 +66,19 @@ print(length * width, " ", length / width, " ", f64(length) / 2)
 **الهدف:** أن تقرأ سطراً من المستخدم وتحوّله عدداً.
 
 ```ميم
-name = read_line("ما اسمك؟ ") iferr ""
-print("أهلاً ", name)
+name = read_line("what is your name? ")
+if name == nil:
+    name = ""
+print("welcome ", name)
 ```
 
 ```الناتج
-ما اسمك؟ أهلاً 
+what is your name? welcome 
 ```
 
 
-**أخطاء شائعة:** `read_line()` ناتجها `str?` (لاشيء عند نهاية الإدخال)، فتُكتب `read_line() iferr ""`؛ و`parse(...)` من النوع `!i64`: النص قد لا يكون عدداً، فيُكتب `parse(read_line() iferr "", i64) iferr 0`.
+**أخطاء شائعة:** `read_line()` ناتجها `str?` (لاشيء عند نهاية الإدخال)، فتُفحص بـ`if text == nil:`؛
+و`parse(...)` ترجع قيمة وخطأً: `value, err = parse(text, i64)` ثم `if err != nil:`.
 
 **المرجع:** [builtins.md](../stdlib/builtins.md)
 
@@ -86,15 +89,15 @@ print("أهلاً ", name)
 ```ميم
 grade = 75
 if grade >= 90:
-    print("ممتاز")
+    print("excellent")
 elif grade >= 60:
-    print("ناجح")
+    print("passing")
 else:
-    print("راسب")
+    print("failing")
 ```
 
 ```الناتج
-ناجح
+passing
 ```
 
 
@@ -107,10 +110,10 @@ else:
 **الهدف:** أن تكرر بـ`for` و`range` و`while`، وتوقف التكرار بـ`stop`.
 
 ```ميم
-mj = 0
+total = 0
 for z in range(1, 11):
-    mj += z
-print(mj)
+    total += z
+print(total)
 n = 1
 while n < 100:
     n *= 2
@@ -152,18 +155,18 @@ print(grades, " ", len(grades), " ", find(grades, 95))
 **الهدف:** أن تربط مفتاحاً بقيمة، وتمر على المفاتيح بترتيب إدراجها.
 
 ```ميم
-ages = {"سارة": 30, "علي": 25}
-ages["منى"] = 28
+ages = {"Sarah": 30, "Alice": 25}
+ages["Mona"] = 28
 for name in ages:
     print(name, ": ", ages[name])
 print(keys(ages))
 ```
 
 ```الناتج
-سارة: 30
-علي: 25
-منى: 28
-[سارة, علي, منى]
+Sarah: 30
+Alice: 25
+Mona: 28
+[Sarah, Alice, Mona]
 ```
 
 
@@ -198,14 +201,14 @@ print(area(2.5, 4.0))
 struct talb:
     name str
     grade i64
-t = talb("ليلى", 91)
+t = talb("Lily", 91)
 print(t.name, " ", t.grade)
 print(t)
 ```
 
 ```الناتج
-ليلى 91
-talb { name: ليلى, grade: 91 }
+Lily 91
+talb { name: Lily, grade: 91 }
 ```
 
 
@@ -218,13 +221,13 @@ talb { name: ليلى, grade: 91 }
 **الهدف:** أن تقسم النص وتبحث فيه وتقص فراغاته.
 
 ```ميم
-line = "  تفاح، موز، عنب  "
-qta = split(trim(line), "، ")
-print(qta, " ", contains(line, "موز"), " ", starts_with(qta[0], "تف"))
+line = "  apple, banana, grapes  "
+qta = split(trim(line), ", ")
+print(qta, " ", contains(line, "banana"), " ", starts_with(qta[0], "ap"))
 ```
 
 ```الناتج
-[تفاح, موز, عنب] true true
+[apple, banana, grapes] true true
 ```
 
 
@@ -256,19 +259,24 @@ print(math.sqrt(81.0), " ", math.format_float(math.pi, 2))
 
 ```ميم
 import fs
-try fs.write_file("قائمة.txt", "خبز\nحليب\n")
-for ghrd in try fs.read_lines("قائمة.txt"):
-    print("- ", ghrd)
+err = fs.write_file("list.txt", "bread\nmilk\n")
+if err != nil:
+    return err
+value, err = fs.read_lines("list.txt")
+if err != nil:
+    panic("unhandled error: " + error_name(err))
+for purpose in value:
+    print("- ", purpose)
 ```
 
 ```الناتج
-- خبز
-- حليب
+- bread
+- milk
 ```
 
 
 
-**أخطاء شائعة:** نسيان `try` أو `iferr` مع دالة قد تفشل (خطأ ترجمة يقول ما يُكتب)؛ و`try` في المستوى الأعلى تنهي البرنامج برمز 3 إن فشلت.
+**أخطاء شائعة:** نسيان فحص الخطأ (خطأ ترجمة `E0540` يقول ما يُكتب)؛ و`return err` في المستوى الأعلى تنهي البرنامج برمز 3.
 
 **المرجع:** [fs.md](../stdlib/fs.md)
 
@@ -278,15 +286,15 @@ for ghrd in try fs.read_lines("قائمة.txt"):
 
 ```ميم
 for z in range(0, 3):
-    n = "سطر " + str(z)
+    n = "line " + str(z)
     closure free(n)
     print(n)
 ```
 
 ```الناتج
-سطر 0
-سطر 1
-سطر 2
+line 0
+line 1
+line 2
 ```
 
 

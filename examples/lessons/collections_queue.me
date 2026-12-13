@@ -7,5 +7,6 @@ closure collections.free_queue(deref(line))
 collections.push_back(line, "Hind")
 print("in the queue: ", collections.queue_len(deref(line)))
 while collections.queue_len(deref(line)) > 0:
-    who = collections.pop_front(line) iferr ""
-    print("now serving: ", who)
+    who = collections.pop_front(line)
+    if who != nil:
+        print("now serving: ", who)

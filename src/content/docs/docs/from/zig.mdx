@@ -1,12 +1,12 @@
 ---
 title: "Coming from Zig"
-description: "For Zig programmers: what corresponds to allocators, defer, errdefer, !T, try and catch in Meem 0.17.1, and where Meem departs from Zig's model."
+description: "For Zig programmers: what corresponds to allocators, defer, errdefer, error unions and optionals in Meem 0.19, and where Meem departs from Zig's model."
 keywords: ["zig", "from zig", "defer", "errdefer", "allocator", "arena", "comptime"]
 ---
 
 import Example from '../../../../components/Example.astro';
 
-Meem is closer to Zig than to any teaching language: an allocator is a value that is passed around, `closure` corresponds to `defer`, and `!kind` corresponds to `!T`. Zig was not installed on the analysis machine, so what is said here about Zig comes from its documentation and is **not tried**.
+Meem is closer to Zig than to any teaching language: an allocator is a value that is passed around, `closure` corresponds to `defer`, and errors are values that the compiler makes you handle. Zig was not installed on the analysis machine, so what is said here about Zig comes from its documentation and is **not tried**.
 
 ## What corresponds to what
 
@@ -16,26 +16,27 @@ Meem is closer to Zig than to any teaching language: an allocator is a value tha
 | `ArenaAllocator` | `arena(parent)` and `reset` |
 | `FixedBufferAllocator` | `fixed_buffer` |
 | `GeneralPurposeAllocator` in debugging | the detector, on by default in `meem program.me` and with `--debug` in `meem build`; `--debug-mem` adds the leak report |
-| `defer` / `errdefer` | `closure` / `err_closure` |
-| `!T`, `try`, `catch` | `!kind`, `try`, `iferr` |
-| `error{...}` | an `errors:` block, and an optional error set in the signature: `!{NotFound, PermissionDenied} str` (since 0.11.0) |
-| `?T` | `n?` (since 0.11.0), with `iferr` for a fallback |
+| `defer` | `closure` |
+| `errdefer` | the clean-up is written in the failure path, before `return err` |
+| an error union as the return type | `(T, error?)`: `n, err = f()`, then `if err != nil:`; `return err` passes it on |
+| `error{...}` | an `errors:` block; the compiler infers which errors a function returns, and checks `match err` against them |
+| `?T` | `n?` (since 0.11.0), checked with `if x == nil:` |
 | `fn max(comptime T: type, ...)` | `func max[n](a n, b n) n:`, inferred from the arguments (since 0.15.0) |
 | Debug / ReleaseFast | a direct run with the detector / `meem build` or `--release` without it. Bounds and overflow are checked in both modes, and `unchecked` inside `danger` switches that off locally |
 
 <Example file="guide/closure.me" title="closure, like defer" />
 
-<Example file="guide/err_closure.me" title="err_closure, like errdefer" />
+<Example file="guide/errors_cleanup.me" title="Cleaning up on the failure path" />
 
-## Where Meem departs from Zig's model (0.17.1)
+## Where Meem departs from Zig's model
 
 - **«No hidden allocation» is the rule since 0.10.0, with one exception:** growing with `s += tail` leaves the old buffer behind (a bounded leak of about twice the final length). In 0.9.1, operations on a «view» allocated copies that were never given back.
 - **Slices and strings:** a string is `{pointer, length, owner}`, and a view is a string on the bytes of another string, living as long as it does.
 - **No `comptime`:** generics use type parameters copied for each combination, and a constraint is a trait (`trait` and `impl`, since 0.17.0), not code run at compile time.
 - **No user-written allocators**, and no `resize` or alignment.
 - **The detector works at run time, not compile time,** it does not see C memory, and `free` does not follow what is inside a container (no deep `deinit`).
-- **No full error trace:** «raised in» with the line of the first `return` that returned it, and a «then» line for each `try` it passed through in a direct run (since 0.11.0); Zig has a full error return trace in debug builds.
+- **No full error trace:** «raised in» with the line of the first `return` that returned it, and a «then» line for each place that passed it on in a direct run (since 0.11.0); Zig has a full error return trace in debug builds.
 
 ## See also
 
-[Memory in Meem](/docs/understand/memory/) · [Dealing with errors](/docs/understand/errors/) · [Meem compared with C and Zig](/docs/understand/compare/)
+[Memory in Meem](/docs/understand/memory/) · [Error handling](/docs/understand/errors/) · [Meem compared with C and Zig](/docs/understand/compare/)

@@ -16,6 +16,7 @@ const expect = [
   [['enum', 'enums'], ['/learn/enums/', '/docs/language/enums/']],
   [['csv', 'sales'], ['/learn/projects/sales/']],
   [['generics', 'trait'], ['/learn/generics/', '/docs/language/generics/']],
+  [['error handling'], ['/docs/understand/errors/', '/learn/errors/', '/docs/language/errors/']],
   [['migration 0.18', 'ar2en'], ['/docs/migration/to-0-18/']],
   [['print', 'printing'], ['/learn/print/', '/docs/stdlib/builtins/']],
 ];

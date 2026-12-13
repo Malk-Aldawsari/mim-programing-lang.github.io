@@ -1,18 +1,20 @@
 errors:
     UnreasonableAge
 
-func read_age(text str) !i64:
-    age = try parse(text, i64)
+func read_age(text str) (i64, error?):
+    age, err = parse(text, i64)
+    if err != nil:
+        return err
     if age < 0 or age > 150:
         return error.UnreasonableAge
-    return age
+    return age, nil
 
 for text in ["30", "thirty", "200"]:
-    age = read_age(text) iferr e:
-        match e:
-            case error.UnreasonableAge:
-                print(text, ": unreasonable age")
-            case _:
-                print(text, ": not a number (", e, ")")
-        skip
-    print(text, ": age ", age)
+    age, err = read_age(text)
+    match err:
+        case nil:
+            print(text, ": age ", age)
+        case error.UnreasonableAge:
+            print(text, ": unreasonable age")
+        case _:
+            print(text, ": not a number (", err, ")")

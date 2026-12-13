@@ -21,8 +21,8 @@ We changed two things from the report's version: we removed the Â«internal timeÂ
 
 ## Step by step
 
-1. **Arguments:** `read_args` returns `!list[str]`, and its error is `WrongUsage` from the `errors:` block. `main` handles it with `iferr e:` and prints how to use the program.
-2. **Reading:** `try fs.read_lines(path)` reads the whole file as lines, and the `closure free(lines)` next to it gives the list back on exit.
+1. **Arguments:** `read_args` returns `(list[str], error?)`, and its error is `WrongUsage` from the `errors:` block. `main` checks it with `if err != nil:` and prints how to use the program.
+2. **Reading:** `lines, err = fs.read_lines(path)` reads the whole file as lines, and the `closure free(lines)` next to it gives the list back on exit.
 3. **Counting:** each line is split into pieces with `split`, `clean` removes punctuation from the end of a word with `sub`, and the map `counts` counts.
 4. **Sorting:** `sort_by(entries, before)` with a comparison function: the most frequent first, then alphabetical order.
 5. **Printing:** `math.format_int` aligns the columns to a fixed width.
@@ -35,6 +35,6 @@ We changed two things from the report's version: we removed the Â«internal timeÂ
 
 ## What we learned
 
-- Errors are values: forgetting to handle `!list` is a compile error, so the program never reaches run time with a neglected failure.
+- Errors are values: forgetting to check one is a compile error, so the program never reaches run time with a neglected failure.
 - `closure free(...)` next to the allocating line is enough in simple cases, and `--debug-mem` tells you which line did not free.
 - In a long loop over strings from `sub`, compute `len` once and keep it.

@@ -18,7 +18,7 @@ struct Record:
 errors:
     MissingFields
 
-func parse_line(line str) !Record:
+func parse_line(line str) (Record, error?):
     fields = split(line, ",")
     closure free(fields)
     if len(fields) != 5:
@@ -27,20 +27,28 @@ func parse_line(line str) !Record:
     closure free(date)
     if len(date) != 3:
         return error.InvalidFormat
-    month = try parse(date[1], i64)
-    quantity = try parse(fields[3], i64)
-    price = try parse(fields[4], f64)
-    return Record(month, fields[1], quantity, price)
+    month, err = parse(date[1], i64)
+    if err != nil:
+        return err
+    quantity, err = parse(fields[3], i64)
+    if err != nil:
+        return err
+    price, err = parse(fields[4], f64)
+    if err != nil:
+        return err
+    return Record(month, fields[1], quantity, price), nil
 
 func before(a Total, b Total) bool:
     return a.revenue > b.revenue
 
-func main() !void:
+func main() error?:
     args = os.args()
     if len(args) != 1:
         print("usage: sales <file.csv>")
         os.exit(2)
-    lines = try fs.read_lines(args[0])
+    lines, err = fs.read_lines(args[0])
+    if err != nil:
+        return err
     closure free(lines)
     regions map[str, i64] = {}       // region -> its position in the list
     closure free(regions)
@@ -52,10 +60,11 @@ func main() !void:
     for i in range(1, len(lines)):
         if len(lines[i]) == 0:
             skip
-        r = parse_line(lines[i]) iferr e:
+        r, err = parse_line(lines[i])
+        if err != nil:
             bad += 1
             if bad == 1:
-                first_bad = concat("line ", i + 1, ": ", e)
+                first_bad = concat("line ", i + 1, ": ", err)
             skip
         if !has(regions, r.region):
             regions[r.region] = len(table)
@@ -79,5 +88,8 @@ func main() !void:
         if months[m] > months[best]:
             best = m
     print("best month: ", best, " with revenue ", math.format_float(months[best], 2))
+    return nil
 
-try main()
+err = main()
+if err != nil:
+    return err

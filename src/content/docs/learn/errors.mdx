@@ -1,7 +1,7 @@
 ---
 title: "16. Error handling"
-description: "A function that can fail returns `!T`, and you handle its failure on the spot with `iferr` or pass it on with `try`."
-keywords: ["error", "errors", "error handling", "try", "else", "iferr", "err_closure"]
+description: "A function that can fail returns its error as its last value: check it with `if err != nil`, pass it on with `return err`, or drop it with `_`."
+keywords: ["error", "errors", "error handling", "error?", "err", "nil"]
 ---
 
 import Example from '../../../components/Example.astro';
@@ -16,40 +16,43 @@ import NextLesson from '../../../components/NextLesson.astro';
 
 ## Goal
 
-To write a function that can fail, and to handle its failure: with a fallback value, with a block that knows the reason for the error, or by passing it on to the caller.
+To write a function that can fail, and to handle its failure: with a fallback value, by passing it on to the caller, or by telling one error from another.
 
 ## Explanation
 
-- A function that can fail writes `!` before its return type: `!i64`. When it fails, it returns `error.name` (error.name).
+- A function that can fail puts `error?` last in its return type: `(i64, error?)`, or `error?` alone when there is no other value.
+- When it fails, it returns `error.Name`; when it succeeds, it returns its value with `nil`: `return n, nil`.
 - You define the names of your errors in an `errors:` block at the top of the file.
-- `n = f() iferr 0`: if it fails, the value is 0. And `iferr e:` followed by a block: inside it, `e` is the error's name, and the last line of the block is the fallback value.
-- `try f()` inside a `!kind` function: if `f` fails, your function exits with the same error.
+- The caller takes both: `n, err = f()`, then `if err != nil:` decides what happens on failure.
+- `return err` passes the failure on to whoever called your function, and `_ = f()` drops it on purpose.
 - Forgetting to handle it is a **compile error**: your program never reaches run time with a failure you have not decided what to do with.
 
-<Example file="lessons/errors_values.me" title="An error you define, handled in two ways" />
+<Example file="lessons/errors_values.me" title="An error you define, and two calls that check it" />
 
-`try` passes the first failure to whoever called the function:
+`return err` passes the first failure to whoever called the function:
 
-<Example file="lessons/errors_try.me" title="try" />
+<Example file="lessons/errors_pass.me" title="Passing an error on" />
 
-**An error has context** (since 0.11.0): the library's errors carry what happened, so `print(e)` prints for example `InvalidFormat: «thirty' is not a number`, or the path and the system error number for a file error; `return error.name with values` attaches a message to your error, and `from e` (because of) the error that came before it. A signature may list its errors: `!{NotFound, PermissionDenied} str`. Details in [error handling](/docs/language/errors/). Runtime errors, such as division by zero or an index outside the list, are not of this kind: they cannot be handled, and they end the program with code 3. Details in [dealing with errors](/docs/understand/errors/).
+**An error has context** (since 0.11.0): the library's errors carry what happened, so `print(err)` prints for example `InvalidFormat: «thirty' is not a number`, or the path and the system error number for a file error; `return error.name with values` attaches a message to your error, and `from err` the error that came before it. `match err` tells errors apart. Details in [error handling](/docs/language/errors/). Runtime errors, such as division by zero or an index outside the list, are not of this kind: they cannot be handled, and they end the program with code 3. Details in [the error handling guide](/docs/understand/errors/).
 
 ## Exercise
 
-A function `read_age(text str) !i64` converts the string to a number with `try`, and returns your error `UnreasonableAge` if the age is below 0 or above 150. Try it on «30», «thirty» and «200», and for each case print the reason for the failure with `match`.
+A function `read_age(text str) (i64, error?)` converts the string to a number with `parse`, passes its error on, and returns your error `UnreasonableAge` if the age is below 0 or above 150. Try it on «30», «thirty» and «200», and for each case print the reason for the failure with `match`.
 
 <Solution file="lessons/errors_solution.me" title="Solution" />
 
 ## Common mistakes
 
-Using the result of `!i64` as if it were `i64`, without `try` or `iferr`:
+Using the result as if the call could not fail:
 
 <Example file="lessons/errors_unhandled.me" title="Causes the error" />
 
-The fix: `print(half("8") iferr 0)`, or `try` inside a function that returns `!T`.
+The fix: `n, err = half("8")`, then `if err != nil:`. Taking the error and never reading it is refused too:
+
+<Example file="lessons/errors_unchecked.me" title="Causes the error" />
 
 ## See also
 
-[Error handling in the reference](/docs/language/errors/) · [Dealing with errors](/docs/understand/errors/)
+[Error handling in the reference](/docs/language/errors/) · [The error handling guide](/docs/understand/errors/)
 
 <NextLesson />

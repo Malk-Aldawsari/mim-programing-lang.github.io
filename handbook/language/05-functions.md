@@ -58,7 +58,7 @@ func pick(i i64) func(i64) i64:
     return square
 
 q list[func(i64) i64] = [twice, square]
-z = op("مربع", square)
+z = op("square", square)
 print(q[0](5), " ", z.f(7), " ", pick(1)(9))
 ```
 
@@ -68,19 +68,25 @@ print(q[0](5), " ", z.f(7), " ", pick(1)(9))
 
 
 
-**مؤشر دالة ترجع `!n`** (منذ 0.14.0): `func(i64) !i64` نوعاً لمتغير أو حقل أو معامل أو قيمة قاموس، والاستدعاء عبره ناتجه `!n` يُعالَج بـ `try` أو `iferr`. المطابقة في الفشل تامة (دالة `i64` لا تُسند إلى `func(i64) !i64`)، والدالة الخارجية لا تُؤخذ قيمة.
+**مؤشر دالة قد تفشل** (منذ 0.14.0، وبصيغة 0.19.0): `func(i64) (i64, error?)` نوعاً لمتغير أو حقل أو معامل أو قيمة قاموس، والاستدعاء عبره يُفكَّك ويُفحص كأي نداء (`value, err = f(5)`). المطابقة في الفشل تامة (دالة `i64` لا تُسند إلى `func(i64) (i64, error?)`)، والدالة الخارجية لا تُؤخذ قيمة.
 
 ```ميم
 errors:
     negative
-func double_positive(x i64) !i64:
+func double_positive(x i64) (i64, error?):
     if x < 0:
         return error.negative with x
-    return x * 2
-maaljat map[str, func(i64) !i64] = {"ضاعف": double_positive}
-f = maaljat["ضاعف"]
-print(f(5) iferr -1, " ", f(-3) iferr -1)
-free(maaljat)
+    return x * 2, nil
+handlers map[str, func(i64) (i64, error?)] = {"double": double_positive}
+f = handlers["double"]
+value, err = f(5)
+if err != nil:
+    value = -1
+value2, err = f(-3)
+if err != nil:
+    value2 = -1
+print(value, " ", value2)
+free(handlers)
 ```
 
 ```الناتج
@@ -89,7 +95,7 @@ free(maaljat)
 
 
 **القيود المعروفة.** لا قيم افتراضية للمعاملات (إلا المخصص الأخير)، ولا وسائط مسمّاة (إلا لإنشاء الهياكل). لا إغلاقات.
-ومؤشر الدالة لا يرجع `!n` (بعد 1.0).
+ومؤشر الدالة المعمَّم (نوع معامله من نوع آخر) بعد 1.0.
 
 **أخطاء محتملة.**
 

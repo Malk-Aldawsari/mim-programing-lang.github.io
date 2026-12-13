@@ -37,7 +37,7 @@ The call `max(10, 20)` creates a copy for integers internally, and the call `max
 ## Example: two independent type parameters
 
 ```meem
-func swap[T, U](a T, b U) U:
+func swap[n, m](a n, b m) m:
     return b
 
 print(swap(100, "text"))
@@ -60,16 +60,16 @@ Types are checked inside each copy, not in the function's definition. If you cal
 `struct Name[T]:` declares a struct with type parameters written in the types of its fields:
 
 ```meem
-struct Pair[A, B]:
-    first A
-    second B
+struct pair[a, b]:
+    first a
+    second b
 
-p = Pair("Omar", 31)
-print(p.first, " ", p.second)
+zz = pair("Oscar", 31)
+print(zz.first, " ", zz.second)
 ```
 
 ```output
-Omar 31
+Oscar 31
 ```
 
 **Construction infers the type parameters from the field values**, just as a function infers its types from its arguments. `Pair[str, i64]`
@@ -123,19 +123,19 @@ with message `E0508` at depth 10.
 `enum Name[T]:` declares a tagged union with type parameters in its members' payloads:
 
 ```meem
-enum Result[T]:
-    done(value T)
+enum result[n]:
+    done(value n)
     fail(line i64)
 
-func show(r Result[i64]) void:
+func show(r result[i64]) void:
     match r:
-        case Result.done(q):
+        case result.done(q):
             print("done: ", q)
-        case Result.fail(x):
-            print("failed at line ", x)
+        case result.fail(x):
+            print("failed on line ", x)
 
-show(Result[i64].done(5))
-r = Result.done(2.5)          // T = f64, from the payload
+show(result[i64].done(5))
+r = result.done(2.5)          // n = f64, from the payload
 ```
 
 ```output
@@ -147,7 +147,7 @@ done: 5
   is the field's type in that copy.
 - Completeness is checked for each copy, as for an ordinary tagged union (see [12-enums.md](12-enums.md)).
 
-There is no `Option[T]` and no `Result[T, E]` in the library: the language already has `T?` and `!T`.
+There is no `Option[T]` and no `Result[T, E]` in the library: the language already has `T?` and `(T, error?)`.
 
 ---
 
@@ -215,7 +215,7 @@ For a type defined somewhere else, the statement is written on its own at the to
 ## A constraint on a type parameter
 
 ```meem
-func min[T impl Comparable](a T, b T) T:
+func min[n impl Comparable](a n, b n) n:
     if a < b:
         return a
     return b
@@ -235,13 +235,13 @@ Calling it with a type that does not implement the trait is an error **at the ca
 Every type that implements `Hashable` can be a key: its fields are hashed and compared, and a string field **by its bytes, not by its pointer**.
 
 ```meem
-struct Key impl Hashable:
+struct key impl Hashable:
     number i64
     name str
 
-d map[Key, i64] = {}
-d[Key(1, "a")] = 10
-print(len(d), " ", d[Key(1, "a")])
+d map[key, i64] = {}
+d[key(1, "A")] = 10
+print(len(d), " ", d[key(1, "A")])
 ```
 
 ```output

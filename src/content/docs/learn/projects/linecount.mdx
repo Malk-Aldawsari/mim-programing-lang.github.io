@@ -21,9 +21,9 @@ A `docs` folder with a subfolder, text files with different extensions, a file w
 
 ## Step by step
 
-1. **Walking:** `walk` reads the folder's names with `fs.list_dir`. If that returns the error `NotADirectory`, the path is a file, so `count_file` counts it. And `match e` tells `PermissionDenied` apart from other errors.
+1. **Walking:** `walk` reads the folder's names with `fs.list_dir`. If that returns the error `NotADirectory`, the path is a file, so `count_file` counts it. And `match err` tells `PermissionDenied` apart from other errors.
 2. **The file:** `fs.read_file` rejects anything that is not UTF-8 with the error `NotText`, so the file is counted as binary. Lines are counted by going through the file's characters.
-3. **The extension:** `path.extension(file) iferr ""` (it returns `str?` since 0.12.0), then `record` stores it in the table **as a copy** with `substr(ext, 0)`.
+3. **The extension:** `path.extension(file)` returns `str?`: `nil` when there is none, written here as «(none)»; then `record` stores it in the table **as a copy** with `substr(ext, 0)`.
 4. **The totals:** a `Totals` struct is allocated with `new`, and changed through `deref(t)` in every function.
 
 ## What was hard
@@ -35,5 +35,5 @@ A `docs` folder with a subfolder, text files with different extensions, a file w
 
 ## What we learned
 
-- Handling errors with `match e` turns «folder or file, allowed or denied, text or binary» into clear branches.
+- Handling errors with `match err` turns «folder or file, allowed or denied, text or binary» into clear branches.
 - Everything that `path.extension`, `dir_name`, `file_name`, `sub` and `trim` return is a view: if it must live longer than its original string, copy it.

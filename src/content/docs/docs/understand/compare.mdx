@@ -45,7 +45,7 @@ The numeric loop that beats gcc is an advantage of LLVM, not of Meem (clang is c
 |---|---|---|---|
 | Memory | Manual, with explicit allocators, arenas and `closure`; the detector is on by default in a direct run and catches use after free and double free, while a built file without the detector does not catch them through another name | Manual, unchecked | Manual, with explicit allocators and `defer`; the debug allocator catches leaks and double frees |
 | Bounds and overflow | **Always checked**, except in `unchecked` | Not checked | Checked in Debug and ReleaseSafe |
-| Errors | `!T`, `try` and `iferr`; a text context, a cause and «raised in», and an optional error set in the signature | Return codes and `errno` | Error sets in the type, and traces |
+| Errors | Returned values, `(T, error?)`, that the compiler makes you check; a text context, a cause and «raised in» | Return codes and `errno` | Error sets in the type, and traces |
 | Compile time | No compile-time execution | The preprocessor | Full `comptime` |
 | Generics | Generic functions, structs and enums copied for each type, and constraints with traits (since 0.15–0.17) | Macros and `void *` | `comptime` |
 | Calling C | `extern` with specific types; no structs by value and no headers | Native | Imports C headers directly |

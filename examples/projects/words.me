@@ -25,14 +25,16 @@ func before(a Entry, b Entry) bool:
         return a.times > b.times
     return a.word < b.word
 
-func read_args() !list[str]:
+func read_args() (list[str], error?):
     args = os.args()
     if len(args) < 1 or len(args) > 2:
         return error.WrongUsage
-    return args
+    return args, nil
 
-func count_words(path str, counts map[str, i64]) !i64:
-    lines = try fs.read_lines(path)
+func count_words(path str, counts map[str, i64]) (i64, error?):
+    lines, err = fs.read_lines(path)
+    if err != nil:
+        return err
     closure free(lines)
     total = 0
     for line in lines:
@@ -47,22 +49,25 @@ func count_words(path str, counts map[str, i64]) !i64:
             else:
                 counts[w] = 1
         free(parts)
-    return total
+    return total, nil
 
-func main() !void:
-    args = read_args() iferr e:
+func main() error?:
+    args, err = read_args()
+    if err != nil:
         print("usage: words <file> [how_many]")
-        return e
+        return err
     how_many = 10
     if len(args) == 2:
-        how_many = parse(args[1], i64) iferr e:
+        how_many, err = parse(args[1], i64)
+        if err != nil:
             print("how_many is not a number: ", args[1])
-            return e
+            return err
     counts map[str, i64] = {}
     closure free(counts)
-    total = count_words(args[0], counts) iferr e:
-        print("could not read ", args[0], ": ", e)
-        return e
+    total, err = count_words(args[0], counts)
+    if err != nil:
+        print("could not read ", args[0], ": ", err)
+        return err
     entries list[Entry] = []
     closure free(entries)
     for w in keys(counts):
@@ -72,6 +77,8 @@ func main() !void:
     for i in range(0, math.min_int(how_many, len(entries))):
         entry = entries[i]
         print(math.format_int(i + 1, 3, false), "  ", math.format_int(entry.times, 8, false), "  ", entry.word)
+    return nil
 
-main() iferr e:
+err = main()
+if err != nil:
     os.exit(1)

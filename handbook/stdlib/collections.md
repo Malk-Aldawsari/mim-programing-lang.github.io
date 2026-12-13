@@ -62,7 +62,7 @@ usage: s = new(stack_of([1]))  then  push(s, 2)  and its top becomes 2
 **التوقيع:** `pop(s pointer[Stack[T]])` ← `T?`
 
 Takes the top of the stack and returns it, or nil when the stack is empty.
-usage: s = new(stack_of([1, 2]))  then  pop(s) iferr -1  gives 2
+usage: s = new(stack_of([1, 2]))  then  pop(s)  gives 2  (nil when it is empty)
 
 ## `top`
 
@@ -72,7 +72,7 @@ The top of the stack without taking it, or nil.
 
 ```ميم
 import collections
-print(collections.top(stack_of([1, 2, 3])) iferr -1)
+print(collections.top(stack_of([1, 2, 3])))
 ```
 
 ```الناتج
@@ -114,7 +114,7 @@ usage: q = new(queue_of([1]))  then  push_back(q, 2)  and its back becomes 2
 **التوقيع:** `pop_front(q pointer[Queue[T]])` ← `T?`
 
 Takes the front of the queue and returns it, or nil when the queue is empty.
-usage: q = new(queue_of([1, 2]))  then  pop_front(q) iferr -1  gives 1
+usage: q = new(queue_of([1, 2]))  then  pop_front(q)  gives 1  (nil when it is empty)
 
 ## `queue_len`
 

@@ -6,7 +6,7 @@ decisions are in `low-level.md` in the compiler repository.
 | Form | Where | What it does |
 |---|---|---|
 | `alloc(type, count[, m])` | Anywhere | A zeroed block as a **slice** `slice[type]`, with bounds checks; `free(s[, m])` |
-| `try_alloc(...)` | Anywhere | The same, but `!slice[type]`: on failure `error.OutOfMemory` (since 0.7.0) |
+| `try_alloc(...)` | Anywhere | The same, but it returns `(slice[type], error?)`: on failure `error.OutOfMemory` |
 | `alloc_raw(type, count[, m])` | `danger` | The block as a pointer `pointer[type]`, indexed `m[f]` with no check (`--debug-mem` checks it) |
 | `slice(m, len)` and `raw_slice(p, type, len)` | `danger` | A slice over a pointer or over memory from C |
 | `chunk(s, from, to)` | Anywhere | A part of a slice, checked |

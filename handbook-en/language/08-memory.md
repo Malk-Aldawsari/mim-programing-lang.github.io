@@ -34,9 +34,9 @@ The fix is usually one line after the allocation: `closure free(x)`.
 ```meem
 total = 0
 for round in range(0, 3):
-    a = arena(default)
-    closure reset(a)
-    words = split(concat("a b c ", round, a), " ", a)
+    arena = arena(default)
+    closure reset(arena)
+    words = split(concat("a b c ", round, arena), " ", arena)
     total += len(words)
 n = "hello " + str(1)
 closure free(n)

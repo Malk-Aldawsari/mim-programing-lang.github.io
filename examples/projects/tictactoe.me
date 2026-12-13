@@ -27,7 +27,8 @@ func draw(b Board) void:
             print("---+---+---")
 
 func digit_at(n str, pos i64) i64:
-    return parse(sub(n, pos, pos + 1), i64) iferr 0
+    digit, _ = parse(sub(n, pos, pos + 1), i64)     // the constant holds only digits: no failure to handle
+    return digit
 
 func winner(b Board) Cell:
     for line in range(0, 8):
@@ -89,8 +90,12 @@ func computer_move(b Board) i64:
 
 func read_move(b Board) i64:
     while !eof():
-        line = trim(read_line("your move (1-9): ") iferr "")
-        n = parse(line, i64) iferr e:
+        typed = read_line("your move (1-9): ")
+        if typed == nil:
+            stop
+        line = trim(typed)
+        n, err = parse(line, i64)
+        if err != nil:
             print("«", line, "» is not a number")
             skip
         if n < 1 or n > 9:

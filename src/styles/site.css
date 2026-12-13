@@ -189,3 +189,12 @@ pre.license-text {
   border-radius: 0.5rem;
   background: var(--meem-surface);
 }
+
+/* Code is shown as it is typed: JetBrains Mono would draw != and // as joined signs. */
+code,
+pre,
+kbd,
+samp,
+.expressive-code * {
+  font-variant-ligatures: none;
+}

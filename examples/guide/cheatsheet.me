@@ -13,21 +13,22 @@ struct Student:
     grades list[i64]
     level Level
 
-func average(s Student) !f64:
+func average(s Student) (f64, error?):
     if len(s.grades) == 0:
         return error.Empty
     total = 0
     for g in s.grades:
         total += g
-    return f64(total) / f64(len(s.grades))
+    return f64(total) / f64(len(s.grades)), nil
 
 students = [Student("Layla", [90, 85, 100], Level.advanced), Student("Omar", [], Level.beginner)]
 closure free(students)
 per_level map[Level, i64] = {}
 closure free(per_level)
 for s in students:
-    m = average(s) iferr e:
-        print(s.name, ": no grades (", e, ")")
+    m, err = average(s)
+    if err != nil:
+        print(s.name, ": no grades (", err, ")")
         skip
     print(s.name, ": ", math.format_float(m, 1))
     match s.level:

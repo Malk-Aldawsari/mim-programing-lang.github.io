@@ -68,18 +68,24 @@ print(q[0](5), " ", z.f(7), " ", pick(1)(9))
 
 
 
-**Function pointers that return `!T`** (since 0.14.0): `func(i64) !i64` as the type of a variable, a field, a parameter or a map value, and a call through it gives a `!T` handled with `try` or `iferr`. Matching is exact about failing (an `i64` function cannot be assigned to `func(i64) !i64`), and an external function cannot be taken as a value.
+**Pointers to functions that may fail** (since 0.14.0, and in the 0.19.0 form): `func(i64) (i64, error?)` as the type of a variable, a field, a parameter or a map value, and a call through it is unpacked and checked like any call (`value, err = f(5)`). Matching is exact about failing (an `i64` function cannot be assigned to `func(i64) (i64, error?)`), and an external function cannot be taken as a value.
 
 ```meem
 errors:
     negative
-func double_positive(x i64) !i64:
+func double_positive(x i64) (i64, error?):
     if x < 0:
         return error.negative with x
-    return x * 2
-handlers map[str, func(i64) !i64] = {"double": double_positive}
+    return x * 2, nil
+handlers map[str, func(i64) (i64, error?)] = {"double": double_positive}
 f = handlers["double"]
-print(f(5) iferr -1, " ", f(-3) iferr -1)
+value, err = f(5)
+if err != nil:
+    value = -1
+value2, err = f(-3)
+if err != nil:
+    value2 = -1
+print(value, " ", value2)
 free(handlers)
 ```
 
@@ -89,7 +95,7 @@ free(handlers)
 
 
 **Known limits.** No default parameter values (except the last allocator), and no named arguments (except to build structs). No closures over variables.
-A function pointer to an external function is not available (after 1.0).
+A generic function pointer (one whose parameter type is itself a type parameter) comes after 1.0.
 
 **Possible errors.**
 

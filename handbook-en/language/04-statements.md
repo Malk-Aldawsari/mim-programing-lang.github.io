@@ -17,17 +17,17 @@ a scope (`semantics.md` in the compiler repository).
 
 ```meem
 total = 0
-for i in range(1, 6):
-    if i == 3:
+for z in range(1, 6):
+    if z == 3:
         skip
-    total += i
+    total += z
 match total:
     case 0:
         print("zero")
     case 12 or 13:
-        print("total = ", total)
+        print("sum = ", total)
     case _:
-        print("something else")
+        print("else")
 for key in {"b": 2, "a": 1}:
     print(key)
 func count() void:
@@ -37,7 +37,7 @@ count()
 ```
 
 ```output
-total = 12
+sum = 12
 b
 a
 first

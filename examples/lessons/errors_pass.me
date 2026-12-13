@@ -1,0 +1,15 @@
+func add_strings(a str, b str) (i64, error?):
+    x, err = parse(a, i64)
+    if err != nil:
+        return err
+    y, err = parse(b, i64)
+    if err != nil:
+        return err
+    return x + y, nil
+
+for text in ["5", "five"]:
+    total, err = add_strings("4", text)
+    if err != nil:
+        print("cannot add: ", err)
+        skip
+    print("total: ", total)

@@ -22,8 +22,8 @@ To write a file and read its lines.
 
 - After `import fs`, `fs.write_file(path, str)` writes the text to the file: it creates the file if it does not exist, replaces its whole content if it does, and does not add a newline at the end.
 - `fs.read_lines(path)` returns a list of the file's lines, so it reads the whole file into memory.
-- For a large file, read it line by line (since 0.14.0): `q = try fs.open_read(path)` then `closure fs.close(q)`, and `fs.read_line(q)` returns the next line or `nil` at the end of the file. For writing there are `fs.open_write` and `fs.write_line`, and for binary files `read_file_bytes` and `write_file_bytes`. Details in [the files module](/docs/stdlib/files/).
-- The functions of `fs` can fail (the file does not exist, or there is no permission), so write `try` before them.
+- For a large file, read it line by line (since 0.14.0): `q, err = fs.open_read(path)`, check `err`, then `closure fs.close(q)`; and `line, err = fs.next_line(q)` gives the next line, or `nil` at the end of the file. For writing there are `fs.open_write` and `fs.write_line`, and for binary files `read_file_bytes` and `write_file_bytes`. Details in [the files module](/docs/stdlib/files/).
+- The functions of `fs` can fail (the file does not exist, or there is no permission), so each returns an error that you check: `lines, err = fs.read_lines(path)`, then `if err != nil:`.
 - The `fs` module is **experimental**.
 
 ## Example
@@ -32,7 +32,7 @@ To write a file and read its lines.
 
 ## Common mistakes
 
-Forgetting `try` or `iferr` with a function that can fail: this is a compile error, and its message tells you what to write. And note: `try` at the top level of the file ends the program with exit code 3 if the function fails.
+Forgetting to check the error of a function that can fail: this is a compile error, and its message tells you what to write. And note: `return err` at the top level of the file ends the program with exit code 3.
 
 <HBExample id="errors/common.md#23" label="Causes the error" section="Ignoring the result of a function that can fail" />
 

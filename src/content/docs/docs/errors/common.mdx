@@ -118,7 +118,7 @@ and what was printed before it stays.
 
 ## Converting a string to a number without handling the failure
 
-`parse(str, i64)` has the type `!i64`: the string may not be a number, so it is handled where it is.
+`parse(str, i64)` returns a value and an error: the string may not be a number, so the error is checked where it happens.
 
 **Causes it:**
 
@@ -138,7 +138,7 @@ and what was printed before it stays.
 
 <HBExample id="errors/common.md#24" />
 
-## `try` in a function that returns no error
+## Returning an error from a function that does not declare one
 
 **Causes it:**
 

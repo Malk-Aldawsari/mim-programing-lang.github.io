@@ -29,7 +29,7 @@ export const PAGES = {
   'language/10-ffi.md': { slug: 'docs/language/ffi', description: 'Calling C with extern: C types, strings, cstruct, opaque handles and callbacks.' },
   'language/11-security.md': { slug: 'docs/language/security', description: 'What a Meem program can do on your machine, the options that forbid it, and the playground limits.' },
   'language/12-enums.md': { slug: 'docs/language/enums', description: 'Enums, member values and widths, and tagged unions unpacked with match.', keywords: ['enum', 'enums', 'member', 'tagged union'] },
-  'language/13-errors.md': { slug: 'docs/language/errors', description: 'Errors as values: !T, try, iferr, err_closure, error context, error sets and unhandled errors.', keywords: ['error', 'errors', 'error handling', 'try', 'iferr'] },
+  'language/13-errors.md': { slug: 'docs/language/errors', description: 'Errors as values: returning (T, error?), checking with if err != nil, passing on, match, error context and unhandled errors.', keywords: ['error', 'errors', 'error handling', 'error?', 'nil'] },
   'language/14-generics.md': { slug: 'docs/language/generics', description: 'Generic functions, structs and enums with type parameters, and traits and constraints with trait and impl.', keywords: ['generic', 'generics', 'trait', 'traits', 'impl', 'constraint'] },
   'stdlib/README.md': { slug: 'docs/stdlib', description: 'The standard library: the builtins and the modules math, os, fs, random, path and collections.' },
   'stdlib/builtins.md': { slug: 'docs/stdlib/builtins', notes: true, description: 'Every builtin function of Meem, with its form, its errors and an example.', keywords: ['print', 'builtin', 'builtins', 'function', 'functions'] },
@@ -42,6 +42,7 @@ export const PAGES = {
   'errors/common.md': { slug: 'docs/errors/common', description: 'The most common Meem errors, each with an example that causes it and one that fixes it.', keywords: ['error', 'errors', 'fix'] },
   'tools/options.md': { slug: 'docs/tools/options', description: 'Every command-line option of the meem compiler, generated from the compiler.' },
   'tools/check-json.md': { slug: 'docs/tools/check-json', schema: true, description: 'The JSON output of meem --check --json and its schema, for editors and tools.' },
+  'migration/0.18-to-0.19.md': { slug: 'docs/migration/to-0-19', description: 'What changed between Meem 0.18 and 0.19: explicit error handling with (T, error?) and if err != nil, and the err2go.py migration tool.', keywords: ['migration', 'upgrade', '0.19', 'error handling', 'err2go'] },
   'migration/0.17-to-0.18.md': { slug: 'docs/migration/to-0-18', description: 'What changed between Meem 0.17 and 0.18: the English syntax, the .me extension, // comments, and the ar2en.py migration tool.', keywords: ['migration', 'upgrade', '0.18', 'English', 'ar2en'] },
   'migration/0.16-to-0.17.md': { slug: 'docs/migration/to-0-17', description: 'What changed between Meem 0.16 and 0.17: trait and impl reserved, warnings that became errors, --warn-unproven, traits and the collections library.', keywords: ['migration', 'upgrade', '0.17'] },
   'migration/0.15-to-0.16.md': { slug: 'docs/migration/to-0-16', description: 'What changed between Meem 0.15 and 0.16: generic structs and enums, and explicit type arguments.', keywords: ['migration', 'upgrade', '0.16'] },
@@ -49,11 +50,9 @@ export const PAGES = {
   'migration/0.13-to-0.14.md': { slug: 'docs/migration/to-0-14', description: 'What changed between Meem 0.13 and 0.14: E0472 a compile error, tuples, enum values, readers and writers.', keywords: ['migration', 'upgrade', '0.14'] },
   'migration/0.12-to-0.13.md': { slug: 'docs/migration/to-0-13', description: 'What changed between Meem 0.12 and 0.13: the compiler frees temporaries, new allocation warnings, and the memory report.', keywords: ['migration', 'upgrade', '0.13'] },
   'migration/0.11-to-0.12.md': { slug: 'docs/migration/to-0-12', description: 'What changed between Meem 0.11 and 0.12: sized numbers, explicit conversion and parse.', keywords: ['migration', 'upgrade', '0.12'] },
-  'migration/0.10-to-0.11.md': { slug: 'docs/migration/to-0-11', description: 'What changed between Meem 0.10 and 0.11: optional types, error context and error sets.', keywords: ['migration', 'upgrade', '0.11'] },
   'migration/0.9-to-0.10.md': { slug: 'docs/migration/to-0-10', description: 'What changed between Meem 0.9 and 0.10: the memory detector on by default, --release and --debug.', keywords: ['migration', 'upgrade', '0.10'] },
   'migration/0.7-to-0.8.md': { slug: 'docs/migration/to-0-8', description: 'What changed between Meem 0.7 and 0.8: deprecated forms became errors, stable message IDs, new escapes.', keywords: ['migration', 'upgrade', '0.8'] },
   'migration/0.6-to-0.7.md': { slug: 'docs/migration', description: 'What changed between Meem 0.6 and 0.7: from reference counting to allocators and closure.' },
-  'migration/errors.md': { slug: 'docs/migration/errors', description: 'Migrating to error handling (0.7.0): functions that became !T and the shortest fix for each.', keywords: ['migration', 'error handling', 'try', 'iferr'] },
   'glossary.md': { slug: 'docs/glossary', description: 'The terms the Meem handbook uses, and what each means in Meem.' },
   // errors/catalog.md is shown by a component (src/components/ErrorCatalog.astro) in docs/errors/catalog.mdx
   // learn/README.md is the material of the lessons in src/content/docs/learn/ (written by hand from the handbook)

@@ -45,7 +45,7 @@ walk(dist, '');
   }
   check(`Redirects: ${redirects.length} old addresses land on their pages`, bad.length === 0 && redirects.length > 0, bad.slice(0, 5).join(' | '));
   const must = [['/en/', '/'], ['/en/learn/print/', '/learn/print/'], ['/en/docs/stdlib/collections/', '/docs/stdlib/collections/'], ['/en/support/', '/support/'],
-    ['/docs/performance/', '/docs/understand/compare/'], ['/en/docs/whats-new/', '/docs/changelog/'], ['/docs/memory/refcount/', '/docs/memory/'], ['/license/en/', '/license/'], ['/license/arabic/', '/license/']];
+    ['/docs/performance/', '/docs/understand/compare/'], ['/en/docs/whats-new/', '/docs/changelog/'], ['/docs/memory/refcount/', '/docs/memory/'], ['/license/en/', '/license/'], ['/license/arabic/', '/license/'], ['/docs/migration/errors/', '/docs/migration/to-0-19/'], ['/docs/migration/to-0-11/', '/docs/migration/to-0-19/']];
   for (const [from, to] of must) {
     await page.goto(base + from, { waitUntil: 'load' });
     await page.waitForURL((u) => pathOf(u.toString()) === to, { timeout: 3000 }).catch(() => {});
@@ -113,27 +113,29 @@ await ctx.close();
     nav: [...document.querySelectorAll('.top-nav a')].map((a) => a.textContent.trim()),
     title: document.title,
     arabic: /[\u0600-\u06FF]/.test(document.body.innerText),
+    errors: document.body.innerText.includes('Simple, explicit error handling') && !!document.querySelector('main a[href="/docs/understand/errors/"]'),
     openSource: document.body.innerText.includes('Open source (Apache-2.0)') && ['meem-compiler', 'meem-editor'].every((r) => document.querySelector(`.site-footer a[href="https://github.com/Malk-Aldawsari/${r}"]`)),
     arabicLicence: document.querySelectorAll('header a[href^="/license/arabic"], .site-footer a[href^="/license/arabic"], .section-nav a[href^="/license/arabic"]').length,
   }));
   check('Header: at most five links', r.nav.length > 0 && r.nav.length <= 5, r.nav.join(', '));
   check('Home page and footer: «Open source (Apache-2.0)» and both source links', r.openSource, JSON.stringify(r.openSource));
+  check('Home page: the error handling feature links to its guide', r.errors, JSON.stringify(r.errors));
   check('Home title', r.title === 'Meem: a simple, statically typed systems language', r.title);
   check('Home page: no Arabic text, no link to the Arabic licence', !r.arabic && !r.arabicLicence, JSON.stringify(r));
   await c.close();
 }
 
-// 5) The download page: the compiler 0.18.1 and both editor 0.6.0 files are linked, and nothing is left disabled.
+// 5) The download page: the compiler 0.19.2 and both editor 0.6.0 files are linked, and nothing is left disabled.
 {
   const c = await ctxFor({ locale: 'en-US' });
   const pg = await c.newPage();
   await pg.goto(base + '/download/', { waitUntil: 'load' });
   const r = await pg.evaluate(() => ({
-    compiler: [...document.querySelectorAll('a[href]')].filter((a) => /meem-0\.18\.1-linux-x86_64\.tar\.xz$/.test(a.getAttribute('href'))).length,
+    compiler: [...document.querySelectorAll('a[href]')].filter((a) => /meem-0\.19\.2-linux-x86_64\.tar\.xz$/.test(a.getAttribute('href'))).length,
     editorLinks: [...document.querySelectorAll('a[href]')].filter((a) => /meem-editor_0\.6\.0/.test(a.getAttribute('href'))).length,
     editorShown: document.querySelectorAll('.dl-disabled[aria-disabled="true"]').length,
   }));
-  check('Download: compiler 0.18.1 and editor 0.6.0 (deb, AppImage) linked, none disabled', r.compiler >= 1 && r.editorLinks >= 2 && r.editorShown === 0, JSON.stringify(r));
+  check('Download: compiler 0.19.2 and editor 0.6.0 (deb, AppImage) linked, none disabled', r.compiler >= 1 && r.editorLinks >= 2 && r.editorShown === 0, JSON.stringify(r));
   await c.close();
 }
 

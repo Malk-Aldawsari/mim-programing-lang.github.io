@@ -516,7 +516,7 @@ ends the program with a runtime error (exit code 3) and its message: for a progr
 
 **Form:** `parse(text, type)`
 
-reads the text as a number of the written type (i64, u8, f64...): !type, with error.InvalidFormat for text that is not a number, and error.OutOfRange for a number that does not fit in it
+reads the text as a number of the written type (i64, u8, f64...) and returns (type, error?), with error.InvalidFormat for text that is not a number, and error.OutOfRange for a number that does not fit in it
 
 **Its errors:**
 
@@ -796,7 +796,7 @@ the text without the spaces at its start and end (space, \t, \n, \r, \v, \f), as
 
 **Form:** `try_alloc(type, count[, allocator])`
 
-like alloc, but it returns !slice: error.OutOfMemory when the allocation fails, instead of the runtime error
+like alloc, but it returns (slice, error?): error.OutOfMemory when the allocation fails, instead of the runtime error
 
 <HBExample id="stdlib/builtins.md#57" />
 

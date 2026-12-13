@@ -1,6 +1,11 @@
 import fs
-try fs.write_file("tasks.txt", "buy bread\nreview lesson twelve\ncall grandma\n")
-lines = try fs.read_lines("tasks.txt")
+
+err = fs.write_file("tasks.txt", "buy bread\nreview lesson twelve\ncall grandma\n")
+if err != nil:
+    return err
+lines, err = fs.read_lines("tasks.txt")
+if err != nil:
+    return err
 print("number of tasks: ", len(lines))
 longest = ""
 for line in lines:

@@ -1,143 +1,118 @@
 # Error handling
 
-**The rule (since 0.7.0).** A function that can fail writes `!` before its return type (`!i64`, `!str`, `!void`), and returns `return error.name` when it fails.
-A `!T` value is not used as a `T`: it is handled where it is, or it is a compile error that says what to write. The whole decision is in
-`errors-design.md` in the compiler repository, and the migration in [../migration/errors.md](../migration/errors.md).
+## The idea in one line
 
-| Form | What it does |
+**An error is a value the function returns, and you check it.** Nothing is thrown, and nothing is caught from far away.
+
+A function that may fail returns two things: the result and the error. Where you call it, you take them both:
+
+```meem
+value, err = parse("42", i64)
+if err != nil:
+    print("not a number")
+    value = 0
+print(value)
+```
+
+```output
+42
+```
+
+`err` is a value of type `error?`: either an error, or `nil`, which means it worked. That is all there is.
+
+## Writing a function that may fail
+
+Put `error?` last in the return type:
+
+| Signature | Meaning |
 |---|---|
-| `try expression` | The successful result; on failure the current function leaves with the same error (and its closures run). At the top level: «unhandled error» with code 3 |
-| `expression iferr value` | The result, or the value on failure (evaluated only on failure) |
-| `expression iferr e:` then a block | The error is in `e`; the last line of every path is the fallback value, or `return`/`stop`/`skip` |
-| `match e:` and `case error.name:` | Handling each error its own way; `case _` for the rest |
-| `closure f() iferr e:` then a block, and `closure f() iferr _` | Clean-up that can fail (since 0.11.0): the block handles its failure and does not leave it (`E0454`), and `_` ignores it explicitly |
-| `closure try f()` | In a `!T` function (since 0.11.0): the clean-up failing on a successful exit is the function's error, and the closures declared before it run as a failure path; on an exit with an error, the first error stays |
-| `f() iferr _` | A statement on its own: the failure is ignored explicitly (`E0455` where a fallback is expected) |
-| `err_closure statement` | Like `closure`, and only runs if the function leaves with an error; in one stack with them, in reverse order of declaration |
-| `errors:` then names | The program's errors, on top of the standard set (`NotFound` `PermissionDenied` `AlreadyExists` `NotAFile` `NotADirectory` `NotText` `TooLarge` `InvalidFormat` `OutOfRange` `OutOfMemory` `SystemFailure`) |
-| `return error.name from e with values...` | An error with context (since 0.11.0): `from` keeps the earlier error, and `with` builds a message from single values, like `print`'s arguments |
-| `print(e)` and `str(e[, m])` | The whole error (since 0.11.0): `name: the message (system number n: its description) ← the cause ...`; with no context, the name alone |
-| `error_name(e)`, `message(e[, m])`, `cause(e)`, `errno(e)` | The name alone, a copy of the message, the earlier error (`error?`), and `errno` or 0 |
+| `func f() (i64, error?):` | Returns a number, and may fail |
+| `func g() error?:` | Returns no value, and may fail |
+| `func h() i64:` | Never fails |
+
+In the body: `return error.name` on failure, and `return value, nil` on success.
 
 ```meem
 errors:
     InsufficientBalance
 
-func withdraw(balance i64, amount i64) !i64:
+func withdraw(balance i64, amount i64) (i64, error?):
     if amount > balance:
         return error.InsufficientBalance
-    return balance - amount
+    return balance - amount, nil
 
-func withdraw_twice(balance i64, amount i64) !i64:
-    err_closure print("the operation was cancelled")
-    after_first = try withdraw(balance, amount)
-    return try withdraw(after_first, amount)
-
-print(withdraw_twice(100, 30) iferr -1)
-rest = withdraw_twice(50, 30) iferr e:
-    match e:
-        case error.InsufficientBalance:
-            print("the balance is not enough")
-            0
-        case _:
-            print("another error: ", e)
-            -1
+rest, err = withdraw(100, 30)
+if err != nil:
+    print("did not succeed")
+    rest = -1
 print(rest)
-n = parse("42", i64) iferr 0
-print(n + 1, " ", parse("x", i64) iferr -1)
 ```
 
 ```output
-40
-the operation was cancelled
-the balance is not enough
-0
-43 -1
+70
 ```
 
+`errors:` at the top of the file declares the errors of your program. On top of them there is a ready standard set: `NotFound`,
+`PermissionDenied`, `AlreadyExists`, `NotAFile`, `NotADirectory`, `NotText`, `TooLarge`,
+`InvalidFormat`, `OutOfRange`, `OutOfMemory` and `SystemFailure`.
 
-**Runtime errors remain** (programming mistakes, code 3, not handled): an index outside the bounds, division by zero, overflow, a missing key, a full
-stack, `i64(f64)` out of range, what the detector catches, and running out of memory except in `try_alloc`. **A runtime error runs neither `closure`
-nor `err_closure`** (like `panic` in Zig): the program ends at once, so the temporary file that a `closure` would have deleted stays on disk
-(`memory-safety.md` section 5 in the compiler repository). Clean-up that must happen needs an expected error (`!T`), not a programming mistake.
+## Three ways to deal with an error, and no fourth
 
-**Error context** (since 0.11.0). Errors from `fs` carry the path and the system error number, `parse()` the bad text (cut to 60
-bytes), and `try_alloc` the count. The context sits in a fixed store of 64 errors that is never freed and never allocates: an error stored and then followed by 64 newer ones keeps its name
-intact, and its context becomes «no longer available»; to keep it for good, copy `message(e, m)` at the time. A message is 256 bytes, cut on a character boundary.
+**1. Check it here:**
 
 ```meem
-import fs
-errors:
-    SettingsUnavailable
-
-func load() !str:
-    return fs.read_file("/no/such/settings.txt") iferr e:
-        return error.SettingsUnavailable from e with "could not load"
-
-n = load() iferr e:
-    print(e)
-    print(error_name(e), " | ", errno(cause(e) iferr e))
-    ""
-print(parse("three", i64) iferr 0)
-```
-
-```output
-SettingsUnavailable: could not load ← NotFound: /no/such/settings.txt (system number 2: no file or directory by this name)
-SettingsUnavailable | 2
-0
-```
-
-**Error sets** (since 0.11.0). The compiler infers for every function the errors it may return (from `return error.name`, `try`, and «e» from
-`iferr e:` narrowed by a `match` branch), and a `match` on «e» is checked against them:
-- **The set is known:** every name in it is named, or there is a `case _` (`E0449`); a name it does not return is an error (`E0451`); and a `case _` after all the names is a note behind `--warn-unproven` (`E0452`, since 0.17.0)
-  . `case _` is not needed when they are all named, even in a block that is expected to give a value.
-- **The set is open** (an error from a parameter, a field or a function pointer): `case _` is required (`E0450`).
-- **Written in the signature** (optional): `func f(...) !{NotFound, PermissionDenied} str:`, and an error inferred outside it is an error (`E0453`). It is what the
-  caller sees.
-
-```meem
-errors:
-    BadNumbers
-
-func parse_number(n str) !{BadNumbers, InvalidFormat, OutOfRange} i64:
-    if n == "":
-        return error.BadNumbers
-    return try parse(n, i64)
-
-k = parse_number("x") iferr e:
-    match e:
-        case error.BadNumbers:
-            0
-        case error.InvalidFormat or error.OutOfRange:
-            -1
-print(k)
+value, err = parse("s", i64)
+if err != nil:
+    value = -1
+print(value)
 ```
 
 ```output
 -1
 ```
 
-**An unhandled error** (since 0.11.0). The message `E0353` with the whole error, then «raised in» with the place of the first `return` that returned it (in every mode), then «then» for each
-`try` that passed it on and each `return e` that returned it again (development mode: a direct run, and `build --debug`); 16 places, then «and n others»:
-
-```
-[runtime error E0353] line 13:1 - unhandled error: BadNumbers: the string is empty
-  raised in: line 7 (c)
-  then:      line 10 (b)
-  then:      line 12 (a)
-  then:      line 13
-  try a("")
-```
-
-**Known limits.** `!T` is not stored in a variable or passed on (and it will not be: the owner's decision); a function pointer that returns `!T` is supported since 0.14.0;
-and the set does not show in the signatures printed by `--list-module` yet.
-
-**Possible errors.**
+**2. Pass it on to your caller** (`return err`, in a function that itself returns `error?`):
 
 ```meem
-func half(n str) !i64:
-    return try parse(n, i64) / 2
-x = half("8")
+func double_it(text str) (i64, error?):
+    value, err = parse(text, i64)
+    if err != nil:
+        return err
+    return value * 2, nil
+
+n, err = double_it("21")
+if err != nil:
+    n = 0
+print(n)
+```
+
+```output
+42
+```
+
+**3. Drop it on purpose with `_`:**
+
+```meem
+value, _ = parse("s", i64)
+print(value)
+```
+
+```output
+0
+```
+
+## The rule the compiler enforces
+
+**An error that is neither checked nor dropped with `_` is a compile error, not a warning.** Try forgetting it:
+
+```meem
+func store(n i64) error?:
+    if n < 0:
+        return error.OutOfRange
+    return nil
+
+err = store(5)
+print("done")
 ```
 
 ```error
@@ -145,28 +120,164 @@ exit code: 2
 --- stdout ---
 --- stderr ---
 
-[semantic error E0399] line 3:5 - 'half(...)' is of type '!i64' (it may fail) and is not used as if it were 'i64'
-   3 | x = half("8")
-     |     ^~~~
-  hint: handle the error where it is: try half(...) (which passes the error to the function's caller), or half(...) iferr fallback, or half(...) iferr e: then a block that handles "e"
+[semantic error E0540] line 6:1 - the error in 'err' is never checked
+   6 | err = store(5)
+     | ^~~
+  hint: write  if err != nil:  (or match err), or pass it on with  return err, or ignore it on purpose with  _  in place of the name
 ```
 
+The same goes for calling it on a line of its own (`store(5)`), and for writing over an error you have not checked yet (`err = f()` and then
+`err = g()`): all of them are compile errors. This is stricter than Go: there a forgotten error gets through, and here it does not.
+
+## The value on failure: zeros
+
+On failure, the value returned beside the error is **the zero of its type**: `0` for integers, `0.0` for floats, `false`,
+`""` for strings, and a struct with zero fields. Nothing is allocated, and no garbage value can be read by accident.
+
+Only lists and maps cannot be read on failure: nothing is allocated for them. If you read one before checking the error:
+
+- **When the compiler can see the order** (the error has not been read yet on this path), it is a **compile error**, `E0560`.
+- **When it cannot** (you checked the error inside a branch that may not run, or dropped it with `_`), it is a **runtime error**, `E0559`,
+  that says the container came from a call that failed; never a crash or a random value.
+
+Checking the error first makes it all come naturally:
 
 ```meem
-func f() !i64:
-    return 1
-k = f() iferr e:
-    print("failed")
+func numbers(n i64) (list[i64], error?):
+    if n < 0:
+        return error.OutOfRange
+    q list[i64] = []
+    append(q, n)
+    return q, nil
+
+q, err = numbers(-1)
+if err != nil:
+    q = [0]                 // an explicit fallback before it is used
+print(q, " ", len(q))
+free(q)
 ```
 
-```error
-exit code: 2
---- stdout ---
---- stderr ---
-
-[semantic error E0204] line 3:9 - an 'iferr' block is expected to give a value of type 'i64'
-   3 | k = f() iferr e:
-     |         ^~~~~
-  hint: make the last line of every path in the block the fallback value (or return or stop or skip). For example:  n = parse(some_text, i64) iferr e: print("not a number") 0
+```output
+[0] 1
 ```
 
+## When the errors differ: `match`
+
+```meem
+func to_number(text str) (i64, error?):
+    value, err = parse(text, i64)
+    if err != nil:
+        return err
+    return value, nil
+
+for text in ["12", "s", "99999999999999999999"]:
+    number, err = to_number(text)
+    match err:
+        case nil:
+            print(text, " -> ", number)
+        case error.InvalidFormat:
+            print(text, " <- not a number")
+        case error.OutOfRange:
+            print(text, " <- too big to store")
+        case _:
+            print(text, " <- another error")
+```
+
+```output
+12 -> 12
+s <- not a number
+99999999999999999999 <- too big to store
+```
+
+`case nil` is the success branch, and `case _` is for everything else. `match err` is a full check of the error, like `if err != nil`.
+
+## What an error carries
+
+| Form | What it gives |
+|---|---|
+| `print(err)` and `str(err)` | The whole error: `name: the message (system number n: its description) ← the cause` |
+| `error_name(err)` | Its name alone |
+| `message(err)` | Its message |
+| `errno(err)` | The system error number, or 0 |
+| `cause(err)` | The earlier error that caused it (`error?`) |
+
+You add context when you return: `with` builds a message from values (like the arguments of `print`), and `from` keeps the earlier error.
+
+```meem
+import fs
+errors:
+    SettingsUnavailable
+
+func load_settings() (str, error?):
+    text, err = fs.read_file("/no/such/settings.txt")
+    if err != nil:
+        return error.SettingsUnavailable from err with "could not load"
+    return text, nil
+
+text, err = load_settings()
+if err != nil:
+    print(err)
+    reason = cause(err)
+    if reason != nil:
+        print(error_name(reason), " | system number: ", errno(reason))
+```
+
+```output
+SettingsUnavailable: could not load ← NotFound: /no/such/settings.txt (system number 2: no file or directory by this name)
+NotFound | system number: 2
+```
+
+The context lives in a fixed store of 64 errors: it never allocates and is never freed. An old error, after 64 newer ones, keeps its **name**
+intact and its message becomes «no longer available»; to keep the message for good, copy it at the time with `message(err, m)`.
+A message is 256 bytes, cut on a character boundary.
+
+## Clean-up (`closure`) and errors
+
+A `closure` runs when the function is left, whether it succeeded or failed, in reverse order of declaration:
+
+```meem
+func work(fail_now bool) error?:
+    closure print("cleaned up")
+    if fail_now:
+        return error.NotFound
+    print("worked")
+    return nil
+
+err = work(true)
+if err != nil:
+    print("failed: ", error_name(err))
+```
+
+```output
+cleaned up
+failed: NotFound
+```
+
+Clean-up that may fail is a call like any other: either `closure _ = close(k)`, which drops its error on purpose, or move it into
+a function that checks the error and write `closure cleanup(k)`.
+
+## An unhandled error at the top level
+
+An error returned from the top level is printed whole, with exit code 3, the place it was raised and the places that passed it on:
+
+```
+[runtime error E0353] line 26:5 - unhandled error: BadNumbers: the text is empty
+  raised in: line 6 (third)
+  then:      line 15 (second)
+  then:      line 21 (first)
+  then:      line 26
+      return err
+```
+
+## Runtime errors are something else
+
+An index outside the bounds, division by zero, overflow, a missing key, a full stack, `i64(f64)` out of
+range, and running out of memory (except in `try_alloc`) are **programming mistakes**: they end the program with code 3, they are not handled,
+and no `closure` runs with them (like `panic` in Zig), so a temporary file it would have deleted stays on disk
+(`memory-safety.md` section 5 in the compiler repository). Clean-up that must happen needs an expected
+error (`error?`), not a programming mistake.
+
+## Coming from 0.18?
+
+The error forms of 0.18 were all removed in 0.19.0, and their words are ordinary names now. The tool `scripts/err2go.py` in the compiler repository converts your programs;
+the details are in [../migration/0.18-to-0.19.md](../migration/0.18-to-0.19.md), and the design decision is in `design-errors-go.md` in the compiler repository.

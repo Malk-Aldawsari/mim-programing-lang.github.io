@@ -38,7 +38,7 @@ import Example from '../../../../components/Example.astro';
 
 1. **The allocator.** Every string you build and every list and dictionary is allocated from an allocator. Builtins that build something take it as their last argument; if you leave it out, it comes from `default`. The built-in allocators include `system`, `default`, `arena`, `tracker` (detector) and `fixed_buffer`. `no_default` at the top of a module forbids allocating from the default allocator in it.
 2. **`free(x)`** gives back what was allocated for `x` immediately, and makes `x` `nil`. It does not follow what is inside: freeing a list of lists leaves the inner lists.
-3. **`closure sentence`** defers the statement until the block exits, **on every exit**: the last line, an early `return`, or a failing `try`. Deferred statements run in the reverse order of writing:
+3. **`closure sentence`** defers the statement until the block exits, **on every exit**: the last line, or an early `return`, such as `return err`. Deferred statements run in the reverse order of writing:
 
 <Example file="guide/closure.me" title="closure on every exit, in reverse order" />
 

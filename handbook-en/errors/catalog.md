@@ -107,16 +107,18 @@ exit code: 2
 ### An unhandled error at the top level
 
 ```meem
-n = try parse("not a number", i64)
+n, err = parse("not a number", i64)
+if err != nil:
+    return err
 ```
 
 ```error
 exit code: 3
 --- stdout ---
 --- stderr ---
-[runtime error E0353] line 1:5 - unhandled error: InvalidFormat: «not a number' is not a number
-  raised in: line 1
-  n = try parse("not a number", i64)
+[runtime error E0353] line 3:5 - unhandled error: InvalidFormat: «not a number' is not a number
+  raised in: line 3
+      return err
 ```
 
 ### no_default mode
@@ -339,7 +341,7 @@ exit code: 3
 struct person:
     name str
     age i64
-sh = person("Sara", "thirty")
+sh = person("Sarah", "thirty")
 ```
 
 ```error
@@ -347,9 +349,9 @@ exit code: 2
 --- stdout ---
 --- stderr ---
 
-[semantic error E0202] line 4:21 - the value of the field 'age' is of type 'str' but the field in the struct 'person' is of type 'i64'
-   4 | sh = person("Sara", "thirty")
-     |                     ^
+[semantic error E0202] line 4:22 - the value of the field 'age' is of type 'str' but the field in the struct 'person' is of type 'i64'
+   4 | sh = person("Sarah", "thirty")
+     |                      ^
 ```
 
 ### A field that does not exist
@@ -475,7 +477,7 @@ exit code: 2
 [syntax error E0022] line 1:1 - after 'closure' comes one simple statement: a function call or an assignment
    1 | closure if true:
      | ^~~~~~~
-  hint: the form is:  closure free(p)   or   closure x = 0   or   closure f() iferr e:   or   closure f() iferr _   or   closure try f()
+  hint: the form is:  closure free(p)   or   closure x = 0   or, for a cleanup that may fail, closure _ = f()  (its error is dropped on purpose) or  closure cleanup(...)  where 'cleanup' checks the error itself
 ```
 
 ### Changing a global variable inside a function
@@ -646,7 +648,7 @@ exit code: 2
 
 ```meem
 import math
-print(math.root(4.0))
+print(math.square_root(4.0))
 ```
 
 ```error
@@ -654,9 +656,9 @@ exit code: 2
 --- stdout ---
 --- stderr ---
 
-[semantic error E0168] example.me:2:12 - the module 'math' does not hold 'root'
-   2 | print(math.root(4.0))
-     |            ^~~~
+[semantic error E0168] example.me:2:12 - the module 'math' does not hold 'square_root'
+   2 | print(math.square_root(4.0))
+     |            ^~~~~~~~~~~
   hint: what it holds: sqrt, pow, abs, abs_int, floor, ceil, round, trunc, round_to, min, max, min_int, max_int, sin, cos, tan, asin, acos, atan, atan2, to_radians, to_degrees, log, log10, log2, exp, gcd, lcm, is_nan, is_inf, format_float, format_int, pi, e
 ```
 
@@ -896,7 +898,7 @@ exit code: 2
 
 ```meem
 n = "text"
-append(n, "x")
+append(n, "s")
 ```
 
 ```error
@@ -905,7 +907,7 @@ exit code: 2
 --- stderr ---
 
 [semantic error E0042] line 2:1 - 'append' only works with lists but 'n' is of type 'str'
-   2 | append(n, "x")
+   2 | append(n, "s")
      | ^
 ```
 
@@ -969,7 +971,6 @@ exit code: 2
 | ID | Message | Exit code | Source | An example that causes it |
 |---|---|---|---|---|
 | `E0009` | 'errors:' needs at least one error name on a following line | 2 | `parser.py (_parse_statement)` | — |
-| `E0010` | 'iferr' does not chain: handle the error once | 2 | `parser.py (parse_catch)` | — |
 | `E0011` | one error name per line | 2 | `parser.py (_parse_statement)` | — |
 | `E0012` | the expression is deeper than the compiler supports (more than … levels of brackets or chained operations) | 2 | `parser.py (too_complex)` | `tests/programs/safety/brackets_deeper_from_limit.me` |
 | `E0013` | the enum '…' needs at least one member on a following line | 2 | `parser.py (_parse_statement)` | — |
@@ -992,8 +993,6 @@ exit code: 2
 | `E0030` | expected a call or an assignment after 'closure' | 2 | `parser.py (_parse_statement)` | `tests/programs/errors/closure_errors.me` |
 | `E0031` | expected the function's name in C between quotes after 'as' | 2 | `parser.py (_parse_statement)` | `tests/programs/errors/syntax_extern3.me` |
 | `E0032` | expected a module name or a file path after 'import' | 2 | `parser.py (_parse_statement)` | — |
-| `E0033` | expected an expression after '…' | 2 | `parser.py (parse_unary)` | — |
-| `E0034` | expected a fallback value or "name:" after 'iferr' | 2 | `parser.py (parse_catch)` | — |
 | `E0035` | expected … but found … | 2 | `parser.py (consume)` | `tests/programs/errors/bracket_no_matches.me` |
 | `E0036` | … needs a body (a block) after the colon | 2 | `parser.py (_parse_block)` | — |
 | `E0385` | the program is deeper than the compiler supports (very deep nesting in the expressions or the blocks) | 2 | `main.py (too_deep_error)` | — |
@@ -1016,6 +1015,14 @@ exit code: 2
 | `E0528` | one signature per line, with no ':' and no body | 2 | `parser.py (_parse_statement)` | — |
 | `E0529` | the trait '…' has no signatures | 2 | `parser.py (_parse_statement)` | — |
 | `E0530` | the cstruct '…' does not implement traits | 2 | `parser.py (_parse_statement)` | — |
+| `E0543` | 'try' was removed in 0.19.0 | 2 | `parser.py (parse_unary)` | — |
+| `E0544` | 'iferr' was removed in 0.19.0 | 2 | `parser.py (parse_catch)` | — |
+| `E0545` | 'err_closure' was removed in 0.19.0 | 2 | `parser.py (_parse_statement)` | — |
+| `E0546` | the '!T' return type was removed in 0.19.0 | 2 | `parser.py (_parse_type_base)` | `tests/programs/errors/errors_misuse_use.me` |
+| `E0547` | 'error?' comes last in the return type | 2 | `parser.py (parse_return_type)` | — |
+| `E0548` | the field '…' is repeated in the return type | 2 | `parser.py (parse_return_type)` | — |
+| `E0549` | every field of a tuple has a name | 2 | `parser.py (parse_return_type)` | — |
+| `E0550` | with two values or more every one of them has a name | 2 | `parser.py (parse_return_type)` | — |
 
 ## semantic
 
@@ -1024,7 +1031,7 @@ exit code: 2
 | `E0037` | '+' on two non-constant strings allocates from the default allocator | 2 | `semantic_analyzer.py (visit_BinaryOpNode)` | — |
 | `E0038` | '+=' on a str allocates from the default allocator | 2 | `semantic_analyzer.py (visit_AugAssignNode)` | — |
 | `E0039` | 'errors:' is only at the top level of the file | 2 | `semantic_analyzer.py (visit_ErrorSetNode)` | — |
-| `E0040` | 'return' cannot be used outside a function | 2 | `semantic_analyzer.py (visit_ReturnNode)` | `tests/programs/errors/semantic_functions_and_structs.me` |
+| `E0040` | 'return' cannot be used outside a function | 2 | `semantic_analyzer.py (visit_ReturnNode)` | — |
 | `E0041` | 'append' only works with lists but the type '…' was found | 2 | `builtin_funcs.py (emit)` | — |
 | `E0042` | 'append' only works with lists but … is of type '…' | 2 | `builtin_funcs.py (check)` | `tests/programs/errors/semantic_builtin.me` |
 | `E0043` | 'default' is named | 2 | `semantic_analyzer.py (visit_VarNode)` | — |
@@ -1035,9 +1042,6 @@ exit code: 2
 | `E0048` | 'enum' is only at the top level of the file | 2 | `semantic_analyzer.py (visit_EnumDefNode)` | — |
 | `E0049` | 'stop' cannot be used outside a loop | 2 | `semantic_analyzer.py (visit_BreakNode)` | `tests/programs/errors/semantic_multi.me` |
 | `E0050` | 'new' with no allocator allocates from the default one | 2 | `semantic_analyzer.py (analyze_new)` | — |
-| `E0051` | 'try' on an expression that cannot fail (its type is '…') | 2 | `semantic_analyzer.py (visit_TryNode)` | `tests/programs/errors/errors_misuse_use.me` |
-| `E0052` | 'try' in the function '…', which does not return an error (its type is '…') | 2 | `semantic_analyzer.py (visit_TryNode)` | `tests/programs/errors/closure_iferr_errors.me` |
-| `E0053` | 'err_closure' in the function '…', which does not return an error | 2 | `semantic_analyzer.py (visit_DeferNode)` | — |
 | `E0054` | 'sort' on a list whose items are '…' is not supported | 2 | `collection_builtins.py (check)` | `tests/programs/errors/functions_main_errors.me` |
 | `E0055` | 'slice' takes a pointer to a block but '…' was found | 2 | `lowlevel.py (check)` | `tests/programs/errors/layer_low_errors.me` |
 | `E0056` | 'raw_slice' takes a raw_pointer but '…' was found | 2 | `lowlevel.py (check)` | — |
@@ -1050,8 +1054,6 @@ exit code: 2
 | `E0063` | 'copy' works with lists, maps, structs, arrays and strings but the type '…' was found | 2 | `builtin_funcs.py (check)` | `tests/programs/errors/containers_with_allocator_errors.me` |
 | `E0064` | 'copy' does not work with the type '…' | 2 | `builtin_funcs.py (emit)` | — |
 | `E0065` | 'c_str' takes a str but '…' was found | 2 | `lowlevel.py (check)` | `tests/programs/errors/str_c_errors.me` |
-| `E0066` | 'iferr value' on a '!void' expression, which has no result | 2 | `semantic_analyzer.py (visit_CatchNode)` | — |
-| `E0067` | 'iferr' after an expression that cannot fail and is never nil (its type is '…') | 2 | `semantic_analyzer.py (visit_CatchNode)` | `tests/programs/errors/errors_misuse_use.me` |
 | `E0068` | '…' is a command, not a function that returns a value | 2 | `semantic_analyzer.py (analyze_value)` | `tests/programs/errors/semantic_builtin.me` |
 | `E0069` | '…' is a function's name, not a variable | 2 | `semantic_analyzer.py (undefined_name_error)` | — |
 | `E0070` | '…' is a struct's name, not a variable | 2 | `semantic_analyzer.py (undefined_name_error)` | — |
@@ -1069,7 +1071,6 @@ exit code: 2
 | `E0082` | '…' is not a module imported in this file | 2 | `semantic_analyzer.py (visit_CallExprNode)` | `tests/programs/errors/semantic_call_expression.me` |
 | `E0083` | '…' is a variable private to the module '…' | 2 | `modules.py (qualified)` | `tests/programs/multi/11b_private_error.me` |
 | `E0084` | '…' is a global variable and cannot be changed inside the function '…' without declaring that | 2 | `semantic_analyzer.py (global_write_error)` | `tests/programs/errors/semantic_batch_a.me` |
-| `E0085` | '…' is a variable of type '…': it does not hold the error | 2 | `semantic_analyzer.py (visit_CatchNode)` | — |
 | `E0086` | '…' is a variable, not a function | 2 | `semantic_analyzer.py (visit_FuncCallNode)` | — |
 | `E0087` | '…' is defined locally in the function before it is declared global | 2 | `semantic_analyzer.py (visit_GlobalDeclNode)` | `tests/programs/errors/semantic_batch_a.me` |
 | `E0088` | '…' is of type '…' and is not a function to call | 2 | `semantic_analyzer.py (visit_CallExprNode)` | `tests/programs/errors/semantic_call_expression.me` |
@@ -1095,11 +1096,10 @@ exit code: 2
 | `E0108` | the field '…' in the cstruct '…' is of type '…': it has no layout in C | 2 | `semantic_analyzer.py (check_c_field)` | `tests/programs/errors/struct_c_errors.me` |
 | `E0109` | the field '…' is repeated in the struct '…' | 2 | `semantic_analyzer.py (visit_StructDefNode)` | — |
 | `E0110` | the field '…' of the struct '…' has no default value and its value must be passed | 2 | `semantic_analyzer.py (analyze_struct_init)` | `tests/programs/errors/field_required_left.me` |
-| `E0111` | the error '…' is not defined | 2 | `semantic_analyzer.py (visit_ErrorValueNode)` | `tests/programs/errors/errors_misuse_use.me` |
-| `E0112` | the error '…' is repeated in 'errors:' | 2 | `semantic_analyzer.py (visit_ErrorSetNode)` | `tests/programs/errors/errors_misuse_use.me` |
-| `E0113` | the error '…' is from the standard set: it is not defined again | 2 | `semantic_analyzer.py (visit_ErrorSetNode)` | `tests/programs/errors/errors_misuse_use.me` |
-| `E0114` | the function '…' returns '!void': either 'return' alone or 'return error.name' | 2 | `semantic_analyzer.py (fallible_return)` | — |
-| `E0115` | the function '…' returns '!…': return a value or an error | 2 | `semantic_analyzer.py (fallible_return)` | — |
+| `E0111` | the error '…' is not defined | 2 | `semantic_analyzer.py (visit_ErrorValueNode)` | — |
+| `E0112` | the error '…' is repeated in 'errors:' | 2 | `semantic_analyzer.py (visit_ErrorSetNode)` | — |
+| `E0113` | the error '…' is from the standard set: it is not defined again | 2 | `semantic_analyzer.py (visit_ErrorSetNode)` | — |
+| `E0114` | the function '…' returns 'error?' alone: 'return nil' on success, or 'return error.name' | 2 | `semantic_analyzer.py (fallible_return)` | — |
 | `E0117` | the function '…' returns '…' in one place and '…' in another | 2 | `semantic_analyzer.py (check_container_return)` | `tests/programs/errors/semantic_batch_a.me` |
 | `E0118` | the function '…' is not defined | 2 | `semantic_analyzer.py (visit_FuncCallNode)` | — |
 | `E0119` | the function '…' cannot be taken as a value: its parameter or return types are not fully specified | 2 | `semantic_analyzer.py (function_value)` | `tests/programs/errors/function_global_value.me` |
@@ -1138,11 +1138,11 @@ exit code: 2
 | `E0152` | the type 'pointer' needs its pointee type | 2 | `semantic_analyzer.py (resolve_declared)` | `tests/programs/errors/semantic_pointers.me` |
 | `E0153` | the type '…' is not fully specified or does not fit here | 2 | `semantic_analyzer.py (type_argument)` | — |
 | `E0154` | the type '…' in a function passed to C is not supported | 2 | `semantic_analyzer.py (c_type)` | `tests/programs/errors/pointer_func_errors.me` |
-| `E0155` | the type '…' in … of the extern function '…': … | 2 | `semantic_analyzer.py (c_type)` | `tests/programs/errors/no_message_chained.me` |
+| `E0155` | the type '…' in … of the extern function '…': … | 2 | `semantic_analyzer.py (c_type)` | `tests/programs/errors/semantic_extern.me` |
 | `E0156` | the type '…' does not take item types in brackets | 2 | `semantic_analyzer.py (resolve_container_type)` | `tests/programs/errors/semantic_did_you_mean.me` |
 | `E0157` | the type '…' does not support indexing | 2 | `semantic_analyzer.py (_index_container_error)` | `tests/programs/errors/semantic_strings_and_copy.me` |
 | `E0158` | the type '…' has no fields | 2 | `semantic_analyzer.py (_struct_field)` | `tests/programs/errors/semantic_did_you_mean.me` |
-| `E0159` | the type '…' is only a function's return type | 2 | `semantic_analyzer.py (resolve_declared)` | `tests/programs/errors/errors_misuse_use.me` |
+| `E0159` | the type '…' is only a function's return type | 2 | `semantic_analyzer.py (resolve_declared)` | — |
 | `E0161` | the struct '…' is not defined | 2 | `semantic_analyzer.py (visit_StructInitNode)` | — |
 | `E0162` | the struct '…' has no field named '…' | 2 | `semantic_analyzer.py (_struct_field)` | `tests/programs/errors/semantic_did_you_mean.me` |
 | `E0163` | the struct '…' is defined after '…' and is not held by value before it is defined | 2 | `semantic_analyzer.py (check_field_references)` | `tests/programs/errors/semantic_structs_nominal.me` |
@@ -1186,7 +1186,6 @@ exit code: 2
 | `E0201` | the fallback value is of type '…' and the expression returns '…' | 2 | `semantic_analyzer.py (yields_on_every_path)` | — |
 | `E0202` | the value of the field '…' is of type '…' but the field in the struct '…' is of type '…' | 2 | `semantic_analyzer.py (analyze_struct_init)` | `tests/programs/errors/semantic_pointers.me` |
 | `E0203` | a literal value that allocates from the default allocator | 2 | `semantic_analyzer.py (check_literal_allocation)` | — |
-| `E0204` | an 'iferr' block is expected to give a value of type '…' | 2 | `semantic_analyzer.py (visit_CatchNode)` | `tests/programs/errors/errors_misuse_use.me` |
 | `E0205` | no cast from '…' to '…' | 2 | `lowlevel.py (check)` | `tests/programs/errors/layer_low_errors.me` |
 | `E0206` | pointers are only compared with '==' and '!=' | 2 | `semantic_analyzer.py (visit_BinaryOpNode)` | `tests/programs/errors/semantic_pointers.me` |
 | `E0207` | the items of '…' cannot be of type '…' | 2 | `semantic_analyzer.py (element)` | `tests/programs/errors/semantic_types.me` |
@@ -1248,11 +1247,10 @@ exit code: 2
 | `E0394` | verification of the generated LLVM code failed: … | 2 | `codegen.py (finish_module)` | — |
 | `E0395` | cannot compare '…' with '…' | 2 | `semantic_analyzer.py (visit_BinaryOpNode)` | `tests/programs/errors/semantic_pointers.me` |
 | `E0396` | cannot compare '…' with '…': two different kinds of pointer | 2 | `semantic_analyzer.py (visit_BinaryOpNode)` | `tests/programs/errors/semantic_pointers.me` |
-| `E0397` | the result of … of type '!…' is dropped: it may be an unhandled error | 2 | `semantic_analyzer.py (fallible_misuse)` | `tests/programs/errors/errors_misuse_use.me` |
+| `E0397` | the result of … may be an error and is dropped | 2 | `semantic_analyzer.py (fallible_misuse)` | — |
 | `E0398` | … with no item type | 2 | `semantic_analyzer.py (empty_literal_type)` | `tests/programs/errors/forms_removed.me` |
-| `E0399` | … is of type '!…' (it may fail) and is not used as if it were '…' | 2 | `semantic_analyzer.py (fallible_misuse)` | `tests/programs/errors/errors_misuse_use.me` |
+| `E0399` | … returns …: take them both | 2 | `semantic_analyzer.py (fallible_misuse)` | — |
 | `E0406` | the default value of the field '…' is of type '…' but the field is of type '…' | 2 | `semantic_analyzer.py (struct_field_type)` | `tests/programs/errors/semantic_structs_nominal.me` |
-| `E0407` | the fallback value is of type '…' and the expression returns '…' on success | 2 | `semantic_analyzer.py (visit_CatchNode)` | `tests/programs/errors/errors_misuse_use.me` |
 | `E0408` | cannot assign a value of type '…' to the variable '…' of type '…' | 2 | `semantic_analyzer.py (visit_AssignNode)` | `tests/programs/errors/semantic_structs_nominal.me` |
 | `E0409` | the value's type '…' does not match the type of the field '…', which is '…' | 2 | `semantic_analyzer.py (visit_SetFieldNode)` | `tests/programs/errors/semantic_did_you_mean.me` |
 | `E0410` | the value's type '…' does not match the item type '…' | 2 | `semantic_analyzer.py (visit_IndexAssignNode)` | — |
@@ -1269,7 +1267,6 @@ exit code: 2
 | `E0436` | '…' starts with the value nil and no type | 2 | `semantic_analyzer.py (visit_AssignNode)` | `tests/programs/errors/semantic_did_you_mean.me` |
 | `E0437` | '…' of type '…' is never nil | 2 | `semantic_analyzer.py (visit_BinaryOpNode)` | `tests/programs/errors/container_nil.me` |
 | `E0438` | the type '…' is not valid: '…' … | 2 | `semantic_analyzer.py (resolve_optional)` | — |
-| `E0439` | an optional value holds no error to name '…' | 2 | `semantic_analyzer.py (visit_CatchNode)` | — |
 | `E0440` | argument number … to '…' is of type '…' and may be nil | 2 | `semantic_analyzer.py (analyze_builtin)` | `tests/programs/errors/str_c_nil.me` |
 | `E0441` | item … is of type '…' and '…' was expected | 2 | `semantic_analyzer.py (optional_elements)` | — |
 | `E0444` | the type 'str_or_nil' was removed: write str? | 2 | `semantic_analyzer.py (c_type)` | — |
@@ -1280,8 +1277,6 @@ exit code: 2
 | `E0450` | the error set of '…' is not known here: add case _ | 2 | `semantic_analyzer.py (check_error_sets)` | — |
 | `E0451` | '…' does not return the error '…' | 2 | `semantic_analyzer.py (check_error_sets)` | — |
 | `E0453` | '…' may return the error '…', which is not in its declared set {…} | 2 | `semantic_analyzer.py (check_error_sets)` | — |
-| `E0454` | an 'iferr' block in a 'closure' is not left with '…': the function is leaving already | 2 | `semantic_analyzer.py (visit_DeferNode)` | `tests/programs/errors/closure_iferr_errors.me` |
-| `E0455` | 'iferr _' in a statement of its own: no fallback value is given | 2 | `semantic_analyzer.py (visit_CatchNode)` | `tests/programs/errors/closure_iferr_errors.me` |
 | `E0456` | the type '…' was removed: write its width, usually … | 2 | `semantic_analyzer.py (resolve_declared)` | — |
 | `E0457` | the literal … is outside the range of '…' (… to …) | 2 | `semantic_analyzer.py (adapt_literal)` | `tests/programs/errors/ints_sized_errors.me` |
 | `E0458` | '…' between '…' and '…': no type holds them both | 2 | `semantic_analyzer.py (numeric_peer)` | `tests/programs/errors/ints_sized_errors.me` |
@@ -1339,6 +1334,18 @@ exit code: 2
 | `E0535` | the type '…' is not defined | 2 | `semantic_analyzer.py (named_type_for_impl)` | — |
 | `E0536` | '…' between two values of the tagged union '…' needs 'impl Equatable' | 2 | `semantic_analyzer.py (visit_BinaryOpNode)` | `tests/programs/errors/union_tagged_equality.me` |
 | `E0537` | '…' between two optional values ('…') is not supported | 2 | `semantic_analyzer.py (visit_BinaryOpNode)` | `tests/programs/errors/optional_equality.me` |
+| `E0540` | the error in '…' is never checked | 2 | `semantic_analyzer.py (error_pendings_check)` | — |
+| `E0541` | the error in '…' is written over before it was checked | 2 | `semantic_analyzer.py (error_pending)` | — |
+| `E0542` | the call gives … value(s) and an error, and … name(s) were written before the error | 2 | `semantic_analyzer.py (destructure_fallible)` | — |
+| `E0551` | the last value of 'return' in a function that may fail is the error, but the type '…' was found | 2 | `semantic_analyzer.py (fallible_return)` | — |
+| `E0552` | the function '…' returns a value and an error: the value is missing | 2 | `semantic_analyzer.py (fallible_return)` | — |
+| `E0553` | the returned value's type '…' does not match '…' in the return type of the function '…' | 2 | `semantic_analyzer.py (fallible_return)` | — |
+| `E0554` | '_ =' is for dropping the error of a call that may fail, and this value cannot fail | 2 | `semantic_analyzer.py (visit_DestructureNode)` | — |
+| `E0555` | 'return' in the top level takes an error, and '…' was found | 2 | `semantic_analyzer.py (visit_ReturnNode)` | `tests/programs/errors/semantic_functions_and_structs.me` |
+| `E0556` | the function '…' returns 'error?' alone, so there is no value before the error | 2 | `semantic_analyzer.py (fallible_return)` | — |
+| `E0557` | the function '…' returns a value and an error | 2 | `semantic_analyzer.py (fallible_return)` | — |
+| `E0558` | the function '…' may fail, so 'return' names the error too | 2 | `semantic_analyzer.py (fallible_return)` | — |
+| `E0560` | the container '…' is read before the error in '…' is checked | 2 | `semantic_analyzer.py (visit_VarNode)` | `tests/programs/errors/errors_container_before_check.me` |
 
 ## warning
 
@@ -1502,5 +1509,6 @@ exit code: 2
 | `E0492` | the position %lld is in the middle of a character: cutting by byte happens on a UTF-8 character boundary | 3 | `collection_builtins.py (_utf8_boundary_check)` | `tests/programs/errors/sub_byte_middle_char.me` |
 | `E0494` | fs: the file was used after it was closed | 3 | `stdlib/fs.me` | `tests/programs/errors/file_after_closing_it.me` |
 | `E0534` | a key of type '…' is not in the map | 3 | `codegen.py (emit_missing_key_error)` | — |
+| `E0559` | the container '…' came from a call that failed: check its error first | 3 | `codegen.py (_eval_expr)` | `tests/programs/errors/errors_zero_container.me` |
 
-Messages: 528, of which 282 have an example among the reference programs.
+Messages: 534, of which 272 have an example among the reference programs.

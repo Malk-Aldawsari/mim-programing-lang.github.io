@@ -5,7 +5,10 @@ steps = new(collections.stack_of(["typed M", "typed e"]))
 closure free(steps)
 closure collections.free_stack(deref(steps))
 collections.push(steps, "deleted a line")
-print("last step: ", collections.top(deref(steps)) iferr "none")
+last = collections.top(deref(steps))
+if last != nil:
+    print("last step: ", last)
 while collections.stack_len(deref(steps)) > 0:
-    s = collections.pop(steps) iferr ""
-    print("undo: ", s)
+    s = collections.pop(steps)
+    if s != nil:
+        print("undo: ", s)

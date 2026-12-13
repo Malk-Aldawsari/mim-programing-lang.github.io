@@ -1,0 +1,17 @@
+errors:
+    BrokenFile
+
+func load(valid bool) (i64, error?):
+    print("open")
+    closure print("close")
+    if !valid:
+        print("undo the half-done work")
+        return error.BrokenFile
+    return 42, nil
+
+for valid in [true, false]:
+    n, err = load(valid)
+    if err != nil:
+        print("failed: ", err)
+        skip
+    print("loaded ", n)

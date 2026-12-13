@@ -1,0 +1,5 @@
+import fs
+
+_ = fs.remove_file("cache.tmp")          // it is fine if the file is not there
+n, _ = parse("not a number", i64)        // on failure the value is 0
+print(n)

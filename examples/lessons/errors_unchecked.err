@@ -1,0 +1,5 @@
+
+[semantic error E0540] line 7:4 - the error in 'err' is never checked
+   7 | n, err = half("8")
+     |    ^~~
+  hint: write  if err != nil:  (or match err), or pass it on with  return err, or ignore it on purpose with  _  in place of the name

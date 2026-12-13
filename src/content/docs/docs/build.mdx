@@ -42,9 +42,9 @@ Exit codes: 0 the file was built, 2 a compile or link error (no file), 1 a usage
 
 ## Static and dynamic
 
-**Static (the default).** The file contains the program and the whole C library (musl), so it depends neither on the system's C library nor on its version. In the words of the compiler's document (`docs/build.md`), not from this site's own testing: «tried on Debian 12, Ubuntu 22.04 and Alpine 3.20 (x86_64), and in a container holding no other file at all. All it needs from the machine is a Linux x86_64 kernel; it has not been tried on other distributions or kernels». «hello, world» is 29,640 bytes (measured with 0.18.1).
+**Static (the default).** The file contains the program and the whole C library (musl), so it depends neither on the system's C library nor on its version. In the words of the compiler's document (`docs/build.md`), not from this site's own testing: «tried on Debian 12, Ubuntu 22.04 and Alpine 3.20 (x86_64), and in a container holding no other file at all. All it needs from the machine is a Linux x86_64 kernel; it has not been tried on other distributions or kernels». «hello, world» is 29,640 bytes (measured with 0.19.2).
 
-**Dynamic.** At run time the file depends on the system's C library (glibc) and on every C library the program asks for. «hello, world» is 6,472 bytes (measured with 0.18.1).
+**Dynamic.** At run time the file depends on the system's C library (glibc) and on every C library the program asks for. «hello, world» is 6,472 bytes (measured with 0.19.2).
 
 A program that uses a C library outside `libc` and `libm` (such as `extern "z"`) is linked dynamically against the system's libraries. The resulting file needs that library installed on the machine it runs on, and needs glibc (so it does not run on Alpine) at a version no older than the version of the functions the program used on the build machine. `--static` with it is a compile error.
 

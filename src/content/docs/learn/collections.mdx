@@ -23,7 +23,7 @@ To choose the structure that fits what you are doing: the stack for the last thi
 
 - After `import collections`, you build the structure from a list: `stack_of`, `queue_of` and `set_of`. The element type is inferred from the list, because they are generic structs written in Meem (since 0.17.0).
 - What only reads takes the structure itself (`top`, `stack_len`, `set_has`), and what changes it takes a **pointer** to it (`push`, `pop`, `set_add`). That is why it is built with `new(...)` and read with `deref(...)`.
-- Taking from an empty structure returns `nil`, so the result of `pop` and `top` has the type `n?`: give it a fallback with `iferr`.
+- Taking from an empty structure returns `nil`, so the result of `pop` and `top` has the type `n?`: check it with `if x != nil:` before using it.
 - **Freeing** (since 0.17.2): `free_stack`, `free_queue` and `free_set` give the structure's memory back, so it is not used afterwards. For one allocated with `new`, free its contents and then the slot: write `closure free(k)` and then `closure collections.free_stack(deref(k))` next to the line that builds it; `closure` runs in reverse order.
 
 The examples here were run with the `--debug-mem` option, and the line «[memory] every slot was freed» at their end says that nothing was left.

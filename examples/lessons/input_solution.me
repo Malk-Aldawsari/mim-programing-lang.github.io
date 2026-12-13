@@ -1,2 +1,7 @@
-n = parse(read_line("Enter a number: ") iferr "", i64) iferr 0
+text = read_line("Enter a number: ")
+if text == nil:
+    text = ""
+n, err = parse(text, i64)
+if err != nil:
+    n = 0
 print("twice that: ", n * 2)

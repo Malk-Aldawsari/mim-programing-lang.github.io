@@ -7,7 +7,7 @@
 |---|---|---|
 | `math` | [math.md](math.md) | experimental |
 | `os` | [os.md](os.md) | experimental |
-| `fs` | [fs.md](fs.md) | experimental; its functions that can fail return `!T` |
+| `fs` | [fs.md](fs.md) | experimental; its functions that can fail return an error |
 | `random` | [random.md](random.md) | experimental |
 | `path` | [path.md](path.md) | experimental (since 0.8.0): joining paths, and a file's name, folder and extension; strings only |
 | `collections` | [collections.md](collections.md) | experimental (since 0.17.0): a stack, a queue and a set, generic structs written in Meem |
@@ -15,30 +15,47 @@
 The longer explanation and its examples are in `stdlib.md` in the compiler repository. What is missing for 1.0 is in `v1-readiness.md`
 section 2. No JSON, networking or running commands before 1.0.
 
-**Functions that allocate** take the allocator as an optional last argument. **What can fail** (converting a string to a number, files) returns `!T`
-and is handled with `try` or `iferr` ([../language/13-errors.md](../language/13-errors.md)).
+**Functions that allocate** take the allocator as an optional last argument. **What can fail** (converting a string to a number, files) returns `(T, error?)`
+or `error?` alone, and its error is checked ([../language/13-errors.md](../language/13-errors.md)).
 
-**An open file: readers and writers** (since 0.14.0, in `fs`). `open_read`, `open_write` and `open_append` return a handle by reference (`Reader` or `Writer`), closed with `fs.close`; `read_line` returns the line without its ending, or `nil` at the end of the file; `write`/`write_line` join their values like `concat` (no lists and no structs); and bytes go through `read_bytes`/`write_bytes` in a `slice[byte]`. Using a handle after it is closed, through any name, is runtime error `E0494`. And in `os`: `last_error()` for C functions called through `extern`.
+**An open file: readers and writers** (since 0.14.0, in `fs`). `open_read`, `open_write` and `open_append` return a handle by reference (`Reader` or `Writer`), closed with `fs.close`; `next_line` returns the line without its ending, or `nil` at the end of the file (it was called `read_line` until 0.19.0); `write`/`write_line` join their values like `concat` (no lists and no structs); and bytes go through `read_bytes`/`write_bytes` in a `slice[byte]`. Using a handle after it is closed, through any name, is runtime error `E0494`. And in `os`: `last_error()` for C functions called through `extern`.
 
 ```meem
 import fs
-func write_then_read(path str) !i64:
-    k = try fs.open_write(path)
-    try fs.write_line(k, "line ", 1)
-    try fs.write_line(k, "line ", 2)
-    try fs.close(k)
-    q = try fs.open_read(path)
+func write_then_read(path str) (i64, error?):
+    k, err = fs.open_write(path)
+    if err != nil:
+        return err
+    err = fs.write_line(k, "line ", 1)
+    if err != nil:
+        return err
+    err = fs.write_line(k, "line ", 2)
+    if err != nil:
+        return err
+    err = fs.close(k)
+    if err != nil:
+        return err
+    q, err = fs.open_read(path)
+    if err != nil:
+        return err
     closure fs.close(q)
     count_ = 0
     while true:
-        line = try fs.read_line(q)
+        line, err = fs.next_line(q)
+        if err != nil:
+            return err
         if line == nil:
             stop
         closure free(line)
         count_ += 1
-    try fs.remove_file(path)
-    return count_
-print(write_then_read("handbook_example.txt") iferr -1)
+    err = fs.remove_file(path)
+    if err != nil:
+        return err
+    return count_, nil
+value, err = write_then_read("handbook_example.txt")
+if err != nil:
+    value = -1
+print(value)
 ```
 
 ```output
@@ -54,11 +71,14 @@ container is not used after it (the detector sees use after free). What was allo
 ```meem
 import collections
 k = collections.stack_of([1, 2, 3])
-print(collections.top(k) iferr -1, " ", collections.stack_len(k))
+value = collections.top(k)
+if value == nil:
+    value = -1
+print(value, " ", collections.stack_len(k))
 collections.free_stack(k)
 
-c = collections.set_of(["alif", "ba", "alif"])
-print(collections.set_len(c), " ", collections.set_has(c, "ba"))
+c = collections.set_of(["alef", "bah", "alef"])
+print(collections.set_len(c), " ", collections.set_has(c, "bah"))
 collections.free_set(c)
 ```
 

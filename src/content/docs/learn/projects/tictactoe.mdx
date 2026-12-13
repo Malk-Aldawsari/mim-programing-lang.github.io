@@ -19,7 +19,7 @@ In this run, the moves were written into the input in advance, including `x` and
 1. **The enum `Cell`:** empty, player, or computer. A `match` on the enum is checked at compile time: forgetting a case is an error.
 2. **The board is a struct with a fixed array:** `array[Cell, 9]`. A struct is passed by value, so each call to `score` works on its own copy.
 3. **minimax:** `score` tries every empty square and calls itself for the other player, preferring the nearest win (`10 - depth`).
-4. **Input:** `read_move` reads until the input ends (`eof()`), `parse(line, i64) iferr e:` rejects anything that is not a number, and it checks the range and that the square is empty.
+4. **Input:** `read_move` reads until the input ends, the error of `parse(line, i64)` rejects anything that is not a number, and it checks the range and that the square is empty.
 
 ## What was hard
 

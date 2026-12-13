@@ -49,7 +49,7 @@ when it ends in one (since 0.12.0; it used to be the empty string).
 
 ```meem
 import path
-print(path.file_name("data/2026/log.txt") iferr "")
+print(path.file_name("data/2026/log.txt"))
 ```
 
 ```output
@@ -58,7 +58,7 @@ log.txt
 
 ```meem
 import path
-print(path.file_name("log.txt") iferr "")
+print(path.file_name("log.txt"))
 ```
 
 ```output
@@ -83,7 +83,7 @@ The directory: what comes before the last "/", nil when the path holds no separa
 
 ```meem
 import path
-print(path.dir_name("data/2026/log.txt") iferr "")
+print(path.dir_name("data/2026/log.txt"))
 ```
 
 ```output
@@ -92,7 +92,7 @@ data/2026
 
 ```meem
 import path
-print(path.dir_name("/log.txt") iferr "")
+print(path.dir_name("/log.txt"))
 ```
 
 ```output
@@ -118,7 +118,7 @@ in a separator (since 0.12.0; it used to be the empty string).
 
 ```meem
 import path
-print(path.extension("images/trip.png") iferr "")
+print(path.extension("images/trip.png"))
 ```
 
 ```output
@@ -127,7 +127,7 @@ print(path.extension("images/trip.png") iferr "")
 
 ```meem
 import path
-print(path.extension("backup.tar.gz") iferr "")
+print(path.extension("backup.tar.gz"))
 ```
 
 ```output

@@ -29,14 +29,15 @@ func record(table list[Stats], index map[str, i64], ext str, lines i64, chars i6
 func walk(dir str, table list[Stats], index map[str, i64], t pointer[Totals], depth i64) void:
     if depth > 40:
         return                               // no way to detect symbolic links: a depth limit instead
-    names = fs.list_dir(dir) iferr e:
-        match e:
+    names, err = fs.list_dir(dir)
+    if err != nil:
+        match err:
             case error.NotADirectory:
                 count_file(dir, table, index, t)
             case error.PermissionDenied:
                 deref(t).denied += 1
             case _:
-                print("could not read: ", dir, " (", e, ")")
+                print("could not read: ", dir, " (", err, ")")
         return
     closure free(names)
     deref(t).folders += 1
@@ -48,22 +49,23 @@ func walk(dir str, table list[Stats], index map[str, i64], t pointer[Totals], de
         free(full)
 
 func count_file(file str, table list[Stats], index map[str, i64], t pointer[Totals]) void:
-    content = fs.read_file(file) iferr e:
-        match e:
+    content, err = fs.read_file(file)
+    if err != nil:
+        match err:
             case error.NotText:
                 deref(t).binary += 1
             case error.PermissionDenied:
                 deref(t).denied += 1
             case _:
-                print("could not read: ", file, " (", e, ")")
+                print("could not read: ", file, " (", err, ")")
         return
     lines = 0
     for c in content:
         if c == '\n':
             lines += 1
     chars = len(content)          // characters, not bytes (as in the report; byte_len exists since 0.14.0)
-    ext = path.extension(file) iferr ""
-    if len(ext) == 0:
+    ext = path.extension(file)
+    if ext == nil:
         ext = "(none)"
     record(table, index, ext, lines, chars)
     free(content)

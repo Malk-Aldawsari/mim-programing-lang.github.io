@@ -1,6 +1,6 @@
 ---
 title: "Cheat sheet"
-description: "Meem 0.17.1 on one printable page: types, control flow, functions, structs, enums, errors, memory, modules and commands."
+description: "Meem 0.19 on one printable page: types, control flow, functions, structs, enums, errors, memory, modules and commands."
 keywords: ["cheat sheet", "summary", "quick reference", "cheatsheet", "print", "syntax"]
 tableOfContents: false
 ---
@@ -16,15 +16,15 @@ A summary of the syntax without explanations; the explanations are in [Learn Mee
 | Purpose | Syntax |
 |---|---|
 | Print | `print("x = ", x)` (no separator between the values) |
-| Comment | `# to the end of the line` |
+| Comment | `// to the end of the line` · `/* several lines */` |
 | Variable and its type | `x = 5` · `x i64 = 5` (the type is fixed by the first value) |
 | Constant | `const limit = 100` |
 | Types | `i64` (64-bit integer; also `i8` `i16` `i32`) · `u8` .. `u64` and `byte` (unsigned) · `f64` (64-bit float; also `f32`) · `str` · `char` (character) · `bool` (boolean: `true`/`false`) |
-| Optional | `n?`: a value or `nil` · `if x != nil:` · `x iferr fallback` |
+| Optional | `n?`: a value or `nil` · `if x != nil:` · a fallback: `if x == nil:` then `x = fallback` |
 | Tuple | `func section(a i64, b i64) (outside i64, rest i64):` · `e, b = section(17, 5)` · `n.outside` |
-| Conversion | `str(5)` · `parse("5", i64) iferr 0` · `f64(7)` · checked narrowing: `i8(n)` |
+| Conversion | `str(5)` · `n, err = parse("5", i64)` · `f64(7)` · checked narrowing: `i8(n)` |
 | Division | `7 / 2` = 3 (integer) · `f64(n) / 2` (an integer and a float do not mix without a conversion) · `7 % 2` = 1 |
-| Input | `x = read_line("message: ") iferr ""` (`nil` at the end of input) |
+| Input | `x = read_line("message: ")` (`nil` at the end of input) |
 
 ## Control flow
 
@@ -43,7 +43,7 @@ A summary of the syntax without explanations; the explanations are in [Learn Mee
 | Purpose | Syntax |
 |---|---|
 | List | `q = [1, 2, 3]` · `q list[str] = []` |
-| Add / length / search | `append(q, 4)` · `len(q)` · `find(q, 2) iferr -1` (`nil` if not found) |
+| Add / length / search | `append(q, 4)` · `len(q)` · `find(q, 2)` (`nil` if not found) |
 | Sort | `sort(q)` · `sort_by(q, fn_before)` |
 | Dictionary | `d = {"a": 1}` · `d["b"] = 2` · `has(d, "a")` · `remove(d, "a")` (returns what it removed) |
 | Fixed array | `m array[i64, 4] = [0, 0, 0, 0]` |
@@ -67,11 +67,14 @@ A summary of the syntax without explanations; the explanations are in [Learn Mee
 | Purpose | Syntax |
 |---|---|
 | Your error names | `errors:` then one name per line |
-| A function that can fail | `func f() !i64:` · `return error.name` |
-| Fallback value | `n = f() iferr 0` |
-| Handling with a block | `n = f() iferr e:` then `match e:`, and the last line is the value |
-| Passing the failure on | `n = try f()` |
-| Clean-up on failure only | `err_closure ...` |
+| A function that can fail | `func f() (i64, error?):` · `func g() error?:` |
+| In its body | `return error.name` on failure · `return n, nil` on success |
+| Check | `n, err = f()` then `if err != nil:` |
+| Fallback value | `if err != nil:` then `n = 0` |
+| Passing the failure on | `if err != nil:` then `return err` |
+| Telling errors apart | `match err:` then `case nil:`, `case error.name:` and `case _:` |
+| Dropping it on purpose | `_ = g()` · `n, _ = f()` |
+| Adding context | `return error.name from err with "message"` |
 | Runtime errors | Index outside a list, division by zero, overflowing the type's width: code 3, cannot be handled |
 
 ## Memory

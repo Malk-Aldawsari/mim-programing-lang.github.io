@@ -1,8 +1,7 @@
 open
 close
-42
----
+loaded 42
 open
 undo the half-done work
 close
--1
+failed: BrokenFile

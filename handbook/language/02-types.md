@@ -26,15 +26,15 @@
 
 الاسمان `count` و`float` **أُزيلا** (منذ 0.12.0، `E0456`): يُكتب الحجم (`i64`، `f64` في الغالب). والأحجام كلها أنواع قيم
 كاملة: متغير، ومعامل، وإرجاع، وحقل، وعنصر قائمة وقاموس ومصفوفة، ومفتاح قاموس (الصحيحة). وقراءة نص عدداً بـ
-`parse(n, i64) iferr 0`.
+`value, err = parse(n, i64)` ثم فحص `err`.
 
 ```ميم
 x i64 = 7
 k = f64(x) / 2       // صحيح وكسر لا يُخلطان بلا تحويل (منذ 0.12.0)
 names list[str] = []
-append(names, "ميم")
+append(names, "meem")
 b = names
-append(b, "نون")
+append(b, "noon")
 m array[i64, 2] = [1, 2]
 n = m
 n[0] = 9
@@ -42,17 +42,17 @@ print(k, " ", names, " ", m, " ", n)
 ```
 
 ```الناتج
-3.5 [ميم, نون] [1, 2] [9, 2]
+3.5 [meem, noon] [1, 2] [9, 2]
 ```
 
 
 **النوع الاختياري** (منذ 0.11.0). `n?` قيمة من `n` أو `nil`، ولا تُستعمل كأنها `n` قبل فحصها:
 - `if x != nil:` داخل الكتلة `x` من النوع `n`؛ و`if x == nil:` ثم `return`/`stop`/`skip`/`panic` بعدها كذلك؛
   و`while x != nil:` داخل الحلقة. التضييق لمتغير أو معامل، ويلغيه إسناد قيمة قد تكون لاشيء.
-- `x iferr fallback` قيمتها أو البديل؛ و`x iferr:` ثم كتلة آخر سطر فيها البديل أو قفز.
+- البديل يُكتب صريحاً: `if x == nil:` ثم `x = fallback` (و`x iferr fallback` أُزيلت في 0.19.0).
 - `print(x)` تطبع القيمة أو `nil`. وحقل `n?` في هيكل بلا قيمة يبدأ `nil`.
-- **`==` بين قيمتين اختياريتين خطأ ترجمة** (`E0537` منذ 0.17.3): ضيّق النوع أولاً (`if x != nil:`)، أو قارن
-  بعد البديل (`(x iferr 0) == (y iferr 0)`). والمقارنة بـ`nil` نفسها مدعومة.
+- **`==` بين قيمتين اختياريتين خطأ ترجمة** (`E0537` منذ 0.17.3): ضيّق النوع أولاً (`if x != nil:`)، أو
+  أعطِ كل واحدة قيمتها قبل المقارنة. والمقارنة بـ`nil` نفسها مدعومة.
 - ما يرجع غياباً في المكتبة: `find` (`i64?`)، و`read_line()` (`str?`: لاشيء عند نهاية الإدخال)، و`os.env` و`from_c_str` (`str?`).
 - الهيكل والصف يكونان اختياريين منذ 0.14.0 (`point?`)؛ والمصفوفة والشريحة لا. والمؤشرات تقبل `nil` بلا `?` (كمؤشرات C).
 
@@ -65,12 +65,15 @@ func first_even(q list[i64]) i64?:
 x = first_even([1, 6, 3])
 if x != nil:
     print(x * 10)
-print(first_even([1]), " ", first_even([1]) iferr -1, " ", find("ميم", "ي"))
+none_here = first_even([1])
+if none_here == nil:
+    none_here = -1
+print(first_even([1]), " ", none_here, " ", find("meem", "y"))
 ```
 
 ```الناتج
 60
-nil -1 1
+nil -1 nil
 ```
 
 **الهيكل الاختياري** (منذ 0.14.0): دالة ترجع هيكلاً أو لاشيء، والفحص كبقية `n?`.
@@ -98,7 +101,7 @@ nil
 ```
 
 
-**الصف والإرجاع المتعدد** (منذ 0.14.0، [../../design-types-survey.md](../../design-types-survey.md) القسم 3). الصف هيكل بلا اسم بأسماء حقوله وأنواعها: `(outside i64, rest i64)`، حقلان فأكثر. يُكتب نوعاً حيث يُكتب نوع (إرجاع، ومتغير `zz (x i64, y i64) = (3, 4)`، ومعامل، وعنصر قائمة وقاموس)، وقيمته `(a, b)` تأخذ نوعها من موضعها. ويُفكّ `e, b = f()` (و`_` لحقل لا تريده)، وفي `for (x, y) in ...`، ويُقرأ حقله `n.outside`، ويُطبع `(outside: 3, rest: 1)`. صفّان بالأسماء والأنواع نفسها بالترتيب نفسه نوع واحد. ومع `!n`: `func f() !(a i64, b i64)` و`e, b = try f()` و`f() iferr (0, 0)`.
+**الصف والإرجاع المتعدد** (منذ 0.14.0، [../../design-types-survey.md](../../design-types-survey.md) القسم 3). الصف هيكل بلا اسم بأسماء حقوله وأنواعها: `(outside i64, rest i64)`، حقلان فأكثر. يُكتب نوعاً حيث يُكتب نوع (إرجاع، ومتغير `zz (x i64, y i64) = (3, 4)`، ومعامل، وعنصر قائمة وقاموس)، وقيمته `(a, b)` تأخذ نوعها من موضعها. ويُفكّ `e, b = f()` (و`_` لحقل لا تريده)، وفي `for (x, y) in ...`، ويُقرأ حقله `n.outside`، ويُطبع `(outside: 3, rest: 1)`. صفّان بالأسماء والأنواع نفسها بالترتيب نفسه نوع واحد. ومع الخطأ (0.19.0): `func f() (a i64, b i64, error?)` و`e, b, err = f()` ثم فحص `err`.
 
 ```ميم
 func section(a i64, b i64) (outside i64, rest i64):
@@ -122,13 +125,13 @@ free(places)
 **النوع الجديد القوي نمطاً** (بلا ميزة جديدة): هيكل بحقل واحد يجعل المتر والثانية نوعين لا يختلطان، والشيفرة المولَّدة له هي شيفرة `f64` نفسها ([../../design-types-survey.md](../../design-types-survey.md)، التجربة 7).
 
 ```ميم
-struct mtr:
+struct Metre:
     q f64
-struct second:
+struct Second:
     q f64
-func sraa(m mtr, th second) f64:
-    return m.q / th.q
-print(sraa(mtr(100.0), second(8.0)))
+func speed(m Metre, duration Second) f64:
+    return m.q / duration.q
+print(speed(Metre(100.0), Second(8.0)))
 ```
 
 ```الناتج
@@ -137,13 +140,13 @@ print(sraa(mtr(100.0), second(8.0)))
 
 
 ```ميم
-struct mtr:
+struct Metre:
     q f64
-struct second:
+struct Second:
     q f64
-func sraa(m mtr, th second) f64:
-    return m.q / th.q
-print(sraa(second(8.0), mtr(100.0)))
+func speed(m Metre, duration Second) f64:
+    return m.q / duration.q
+print(speed(Second(8.0), Metre(100.0)))
 ```
 
 ```خطأ
@@ -151,27 +154,51 @@ print(sraa(second(8.0), mtr(100.0)))
 --- stdout ---
 --- stderr ---
 
-[semantic error E0179] line 7:12 - the argument for the parameter 'm' in the function 'sraa' must be of type 'struct mtr' but 'struct second' was passed
-   7 | print(sraa(second(8.0), mtr(100.0)))
-     |            ^
-  hint: 'mtr' and 'second' are two different structs even when their fields match: a struct's type is its name, not the shape of its fields. Build the value with mtr(...).
+[semantic error E0179] line 7:13 - the argument for the parameter 'm' in the function 'speed' must be of type 'struct Metre' but 'struct Second' was passed
+   7 | print(speed(Second(8.0), Metre(100.0)))
+     |             ^
+  hint: 'Metre' and 'Second' are two different structs even when their fields match: a struct's type is its name, not the shape of its fields. Build the value with Metre(...).
 ```
 
+
+**النص أيّ لغة** (0.19.1). ميم لغة عامة الأغراض: كلماتها المفتاحية ومكتبتها إنجليزية، وما بين
+علامتي التنصيص **UTF-8 كامل** — عربية أو صينية أو رموز تعبيرية — و`len` تعدّ الأحرف لا البايتات:
+
+```ميم
+greeting = "Hello"
+arabic = "مرحبا بالعالم"
+chinese = "你好世界"
+emoji = "🌍🚀"
+print(greeting, " | ", arabic, " | ", chinese, " | ", emoji)
+print(len(arabic), " ", byte_len(arabic), " ", len(chinese), " ", byte_len(chinese))
+mixed = greeting + " / " + arabic
+print(mixed, " ", len(mixed))
+free(mixed)
+```
+
+```الناتج
+Hello | مرحبا بالعالم | 你好世界 | 🌍🚀
+13 25 4 12
+Hello / مرحبا بالعالم 21
+```
 
 **النص بالبايت** (منذ 0.14.0): `len` و`sub` و`find` و`n[f]` بالحرف للنص قيمةً؛ و`byte_len` و`byte_at` و`byte_slice` (عرض، والحدّ على حدّ حرف UTF-8) و`find_byte` بالبايت للنص بيانات، و`bytes` و`str_from_bytes` بين النص و`slice[byte]`. والأعداد تُكتب سداسيةً `0xFF` وثنائيةً `0b1010` أيضاً.
 
 ```ميم
-n = "ميم: 3"
+n = "meem: 3"
 print(len(n), " ", byte_len(n), " ", byte_at(n, 0), " ", find_byte(n, ":"), " [", byte_slice(n, 0, 6), "]")
 sh = bytes(n)
-print(len(sh), " ", str_from_bytes(sh) iferr "؟")
+value, err = str_from_bytes(sh)
+if err != nil:
+    value = "?"
+print(len(sh), " ", value)
 free(sh)
 print(0xFF, " ", 0b1010, " ", 0x10 | 0b1)
 ```
 
 ```الناتج
-6 9 217 6 [ميم]
-9 ميم: 3
+7 7 109 4 [meem: ]
+7 meem: 3
 255 10 17
 ```
 
@@ -189,7 +216,7 @@ print(0xFF, " ", 0b1010, " ", 0x10 | 0b1)
 
 ```ميم
 x = 1
-x = "نص"
+x = "text"
 ```
 
 ```خطأ
@@ -198,7 +225,7 @@ x = "نص"
 --- stderr ---
 
 [semantic error E0408] line 2:1 - cannot assign a value of type 'str' to the variable 'x' of type 'i64'
-   2 | x = "نص"
+   2 | x = "text"
      | ^
   hint: strings are not turned into numbers on their own.
 ```

@@ -34,15 +34,15 @@ closed by the end of the file is an error at its position (`E0434`).
 
 ```meem
 prices = {
-    "bread": 2,      // in dollars
+    "bread": 2,      // in riyals
     "dates": 30,
 }
 print(prices["bread"] + prices["dates"],
-     " dollars")
+     " riyals")
 ```
 
 ```output
-32 dollars
+32 riyals
 ```
 
 **Known limits.** No power operator (`math.pow`). No ternary conditional. The comparison `1 < x < 3` is a compile error. And no direct comparison

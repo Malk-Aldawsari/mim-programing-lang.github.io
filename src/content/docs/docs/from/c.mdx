@@ -1,6 +1,6 @@
 ---
 title: "Coming from C"
-description: "For C programmers: what corresponds to C's concepts in Meem 0.17.1 (types, pointers, memory, errors and struct), what will surprise you, and what you will like."
+description: "For C programmers: what corresponds to C's concepts in Meem 0.19 (types, pointers, memory, errors and struct), what will surprise you, and what you will like."
 keywords: ["c", "from c", "c programmer", "malloc", "free", "struct", "pointer", "printf"]
 ---
 
@@ -20,8 +20,8 @@ Like C, Meem compiles to machine code (through LLVM), and its memory is manual. 
 | `malloc` / `free` | allocation from an allocator (usually implicit) / `free(x)` |
 | `T *` and `NULL` | `pointer[kind]` with `new` and `deref`, and `nil`; **no pointer arithmetic** |
 | `void *` from a library | `raw_pointer`, readable only inside `danger` |
-| a return code and `errno` | `!kind` and `error.name`, and handling them is mandatory |
-| `goto cleanup` | `closure` and `err_closure` |
+| a return code and `errno` | `(kind, error?)` and `error.name`: `n, err = f()`, and checking `err` is mandatory |
+| `goto cleanup` | `closure` |
 | `#include` | `import` |
 | `printf` | `print` with commas, and `math.format_float` and `format_int` for formatting |
 | undefined overflow | a runtime error with code 3; wrapping is explicit: `wrapping_add` and its siblings for one operation, `--fast` for the whole program |
@@ -45,7 +45,7 @@ Like C, Meem compiles to machine code (through LLVM), and its memory is manual. 
 ## And what you will like
 
 - Bounds and overflow are checked by default, with a message giving the line and the ID.
-- `closure` and `err_closure` run in the right order across functions.
+- `closure` runs in the right order across functions, on every exit.
 - A static executable of tens of kilobytes, built in about a second.
 - Algorithmic code performs on a par with C ([Dijkstra and a search tree](/learn/projects/algorithms/)).
 - `extern` is one line per function, and the symbol is checked at compile time.

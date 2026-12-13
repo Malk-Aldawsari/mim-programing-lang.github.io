@@ -25,13 +25,13 @@ uses only what came before it. The examples run with no input, so `read_line` re
 **Goal:** To print text and numbers, and to know that `print` takes many values.
 
 ```meem
-print("hello, world")
-print("I am ", 12, " years old")
+print("hello world")
+print("my age ", 12, " years")
 ```
 
 ```output
-hello, world
-I am 12 years old
+hello world
+my age 12 years
 ```
 
 
@@ -66,16 +66,19 @@ the names yet: Meem knows them from the value. **Division between two integers i
 **Goal:** To read a line from the user and turn it into a number.
 
 ```meem
-name = read_line("What is your name? ") iferr ""
-print("Hello, ", name)
+name = read_line("what is your name? ")
+if name == nil:
+    name = ""
+print("welcome ", name)
 ```
 
 ```output
-What is your name? Hello, 
+what is your name? welcome 
 ```
 
 
-**Common mistakes:** `read_line()` returns `str?` (nil at the end of input), so write `read_line() iferr ""`; and `parse(...)` has the type `!i64`: the string may not be a number, so write `parse(read_line() iferr "", i64) iferr 0`.
+**Common mistakes:** `read_line()` returns `str?` (nil at the end of input), so check it with `if text == nil:`;
+and `parse(...)` returns a value and an error: `value, err = parse(text, i64)` and then `if err != nil:`.
 
 **Reference:** [builtins.md](../stdlib/builtins.md)
 
@@ -88,13 +91,13 @@ grade = 75
 if grade >= 90:
     print("excellent")
 elif grade >= 60:
-    print("pass")
+    print("passing")
 else:
-    print("fail")
+    print("failing")
 ```
 
 ```output
-pass
+passing
 ```
 
 
@@ -108,8 +111,8 @@ pass
 
 ```meem
 total = 0
-for i in range(1, 11):
-    total += i
+for z in range(1, 11):
+    total += z
 print(total)
 n = 1
 while n < 100:
@@ -152,7 +155,7 @@ print(grades, " ", len(grades), " ", find(grades, 95))
 **Goal:** To link a key to a value, and to go over the keys in insertion order.
 
 ```meem
-ages = {"Sara": 30, "Ali": 25}
+ages = {"Sarah": 30, "Alice": 25}
 ages["Mona"] = 28
 for name in ages:
     print(name, ": ", ages[name])
@@ -160,10 +163,10 @@ print(keys(ages))
 ```
 
 ```output
-Sara: 30
-Ali: 25
+Sarah: 30
+Alice: 25
 Mona: 28
-[Sara, Ali, Mona]
+[Sarah, Alice, Mona]
 ```
 
 
@@ -195,17 +198,17 @@ print(area(2.5, 4.0))
 **Goal:** To gather the data of one thing in a struct.
 
 ```meem
-struct Student:
+struct talb:
     name str
     grade i64
-t = Student("Layla", 91)
+t = talb("Lily", 91)
 print(t.name, " ", t.grade)
 print(t)
 ```
 
 ```output
-Layla 91
-Student { name: Layla, grade: 91 }
+Lily 91
+talb { name: Lily, grade: 91 }
 ```
 
 
@@ -218,13 +221,13 @@ Student { name: Layla, grade: 91 }
 **Goal:** To split a string, search it and trim its spaces.
 
 ```meem
-line = "  apple, banana, grape  "
-parts = split(trim(line), ", ")
-print(parts, " ", contains(line, "banana"), " ", starts_with(parts[0], "ap"))
+line = "  apple, banana, grapes  "
+qta = split(trim(line), ", ")
+print(qta, " ", contains(line, "banana"), " ", starts_with(qta[0], "ap"))
 ```
 
 ```output
-[apple, banana, grape] true true
+[apple, banana, grapes] true true
 ```
 
 
@@ -256,9 +259,14 @@ print(math.sqrt(81.0), " ", math.format_float(math.pi, 2))
 
 ```meem
 import fs
-try fs.write_file("list.txt", "bread\nmilk\n")
-for item in try fs.read_lines("list.txt"):
-    print("- ", item)
+err = fs.write_file("list.txt", "bread\nmilk\n")
+if err != nil:
+    return err
+value, err = fs.read_lines("list.txt")
+if err != nil:
+    panic("unhandled error: " + error_name(err))
+for purpose in value:
+    print("- ", purpose)
 ```
 
 ```output
@@ -268,7 +276,7 @@ for item in try fs.read_lines("list.txt"):
 
 
 
-**Common mistakes:** forgetting `try` or `iferr` with a function that can fail (a compile error that says what to write); and `try` at the top level ends the program with code 3 if it fails.
+**Common mistakes:** forgetting to check the error (the compile error `E0540` says what to write); and `return err` at the top level ends the program with code 3.
 
 **Reference:** [fs.md](../stdlib/fs.md)
 
@@ -277,8 +285,8 @@ for item in try fs.read_lines("list.txt"):
 **Goal:** To know that what is allocated returns at exit, and when to write `closure free` in long loops.
 
 ```meem
-for i in range(0, 3):
-    n = "line " + str(i)
+for z in range(0, 3):
+    n = "line " + str(z)
     closure free(n)
     print(n)
 ```

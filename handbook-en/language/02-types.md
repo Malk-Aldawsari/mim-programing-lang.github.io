@@ -26,15 +26,15 @@ no single type holds is a compile error** (an integer and a float: `f64(x) / 2`)
 
 The old unsized integer and float types **were removed** (since 0.12.0, `E0456`): you write the size (`i64` and `f64` most of the time). All the sizes are full value
 types: a variable, a parameter, a return value, a field, an element of a list, map or array, and a map key (the integers). Reading a string as a number is
-`parse(n, i64) iferr 0`.
+`value, err = parse(n, i64)` and then a check of `err`.
 
 ```meem
 x i64 = 7
 k = f64(x) / 2       // an integer and a float do not mix without a conversion (since 0.12.0)
 names list[str] = []
-append(names, "Meem")
+append(names, "meem")
 b = names
-append(b, "Nun")
+append(b, "noon")
 m array[i64, 2] = [1, 2]
 n = m
 n[0] = 9
@@ -42,17 +42,17 @@ print(k, " ", names, " ", m, " ", n)
 ```
 
 ```output
-3.5 [Meem, Nun] [1, 2] [9, 2]
+3.5 [meem, noon] [1, 2] [9, 2]
 ```
 
 
 **The optional type** (since 0.11.0). `T?` is a value of `T` or `nil`, and it is not used as a `T` before it is checked:
 - `if x != nil:` inside the block `x` has type `T`; and after `if x == nil:` followed by `return`/`stop`/`skip`/`panic`, so it does too;
   and inside `while x != nil:` the loop. Narrowing works for a variable or a parameter, and an assignment of a value that may be nil cancels it.
-- `x iferr fallback` is its value or the fallback; and `x iferr:` followed by a block whose last line is the fallback or a jump.
+- A fallback is written out: `if x == nil:` and then `x = fallback`.
 - `print(x)` prints the value or `nil`. A `T?` field of a struct with no value starts as `nil`.
-- **`==` between two optional values is a compile error** (`E0537` since 0.17.3): narrow the type first (`if x != nil:`), or compare
-  after the fallback (`(x iferr 0) == (y iferr 0)`). Comparing with `nil` itself is supported.
+- **`==` between two optional values is a compile error** (`E0537` since 0.17.3): narrow the type first (`if x != nil:`), or give
+  each of them its value before the comparison. Comparing with `nil` itself is supported.
 - What returns an absence in the library: `find` (`i64?`), `read_line()` (`str?`: nil at the end of input), and `os.env` and `from_c_str` (`str?`).
 - Structs and tuples can be optional since 0.14.0 (`point?`); arrays and slices cannot. Pointers accept `nil` with no `?` (like C pointers).
 
@@ -65,12 +65,15 @@ func first_even(q list[i64]) i64?:
 x = first_even([1, 6, 3])
 if x != nil:
     print(x * 10)
-print(first_even([1]), " ", first_even([1]) iferr -1, " ", find("Meem", "e"))
+none_here = first_even([1])
+if none_here == nil:
+    none_here = -1
+print(first_even([1]), " ", none_here, " ", find("meem", "y"))
 ```
 
 ```output
 60
-nil -1 1
+nil -1 nil
 ```
 
 **The optional struct** (since 0.14.0): a function that returns a struct or nothing, checked like any other `T?`.
@@ -98,7 +101,7 @@ nil
 ```
 
 
-**Tuples and multiple return values** (since 0.14.0, `design-types-survey.md` section 3 in the compiler repository). A tuple is a struct with no name, with named, typed fields: `(quotient i64, remainder i64)`, two fields or more. It is written as a type wherever a type is written (a return type, a variable `p (x i64, y i64) = (3, 4)`, a parameter, an element of a list or map), and its value `(a, b)` takes its type from where it is. It is unpacked with `q, r = f()` (and `_` for a field you do not want), and in `for (x, y) in ...`; a field is read with `n.quotient`, and it prints as `(quotient: 3, remainder: 1)`. Two tuples with the same names and types in the same order are one type. With `!T`: `func f() !(a i64, b i64)`, `q, r = try f()` and `f() iferr (0, 0)`.
+**Tuples and multiple return values** (since 0.14.0, `design-types-survey.md` section 3 in the compiler repository). A tuple is a struct with no name, with named, typed fields: `(quotient i64, remainder i64)`, two fields or more. It is written as a type wherever a type is written (a return type, a variable `p (x i64, y i64) = (3, 4)`, a parameter, an element of a list or map), and its value `(a, b)` takes its type from where it is. It is unpacked with `q, r = f()` (and `_` for a field you do not want), and in `for (x, y) in ...`; a field is read with `n.quotient`, and it prints as `(quotient: 3, remainder: 1)`. Two tuples with the same names and types in the same order are one type. With an error (0.19.0): `func f() (a i64, b i64, error?)` and `q, r, err = f()`, then a check of `err`.
 
 ```meem
 func divide(a i64, b i64) (quotient i64, remainder i64):
@@ -122,13 +125,13 @@ free(places)
 **A strong newtype** (no new feature): a struct with one field makes metres and seconds two types that do not mix, and the code generated for it is the same code as for `f64` (`design-types-survey.md`, experiment 7).
 
 ```meem
-struct metres:
+struct Metre:
     q f64
-struct second:
+struct Second:
     q f64
-func speed(m metres, s second) f64:
-    return m.q / s.q
-print(speed(metres(100.0), second(8.0)))
+func speed(m Metre, duration Second) f64:
+    return m.q / duration.q
+print(speed(Metre(100.0), Second(8.0)))
 ```
 
 ```output
@@ -137,13 +140,13 @@ print(speed(metres(100.0), second(8.0)))
 
 
 ```meem
-struct metres:
+struct Metre:
     q f64
-struct second:
+struct Second:
     q f64
-func speed(m metres, s second) f64:
-    return m.q / s.q
-print(speed(second(8.0), metres(100.0)))
+func speed(m Metre, duration Second) f64:
+    return m.q / duration.q
+print(speed(Second(8.0), Metre(100.0)))
 ```
 
 ```error
@@ -151,27 +154,51 @@ exit code: 2
 --- stdout ---
 --- stderr ---
 
-[semantic error E0179] line 7:13 - the argument for the parameter 'm' in the function 'speed' must be of type 'struct metres' but 'struct second' was passed
-   7 | print(speed(second(8.0), metres(100.0)))
+[semantic error E0179] line 7:13 - the argument for the parameter 'm' in the function 'speed' must be of type 'struct Metre' but 'struct Second' was passed
+   7 | print(speed(Second(8.0), Metre(100.0)))
      |             ^
-  hint: 'metres' and 'second' are two different structs even when their fields match: a struct's type is its name, not the shape of its fields. Build the value with metres(...).
+  hint: 'Metre' and 'Second' are two different structs even when their fields match: a struct's type is its name, not the shape of its fields. Build the value with Metre(...).
 ```
 
+
+**A string holds any language** (0.19.1). The keywords and the library are English, and what is between the quotes is
+**full UTF-8**; `len` counts characters, not bytes:
+
+```meem
+greeting = "Hello"
+french = "déjà vu"
+greek = "Καλημέρα"
+russian = "Привет"
+print(greeting, " | ", french, " | ", greek, " | ", russian)
+print(len(french), " ", byte_len(french), " ", len(greek), " ", byte_len(greek))
+mixed = greeting + " / " + greek
+print(mixed, " ", len(mixed))
+free(mixed)
+```
+
+```output
+Hello | déjà vu | Καλημέρα | Привет
+7 9 8 16
+Hello / Καλημέρα 16
+```
 
 **Strings by the byte** (since 0.14.0): `len`, `sub`, `find` and `n[f]` work by character, for a string as a value; `byte_len`, `byte_at`, `byte_slice` (a view, cut on a UTF-8 character boundary) and `find_byte` work by the byte, for a string as data, and `bytes` and `str_from_bytes` convert between a string and `slice[byte]`. Numbers can also be written in hexadecimal `0xFF` and binary `0b1010`.
 
 ```meem
-n = "μεμ: 3"
+n = "meem: 3"
 print(len(n), " ", byte_len(n), " ", byte_at(n, 0), " ", find_byte(n, ":"), " [", byte_slice(n, 0, 6), "]")
 sh = bytes(n)
-print(len(sh), " ", str_from_bytes(sh) iferr "?")
+value, err = str_from_bytes(sh)
+if err != nil:
+    value = "?"
+print(len(sh), " ", value)
 free(sh)
 print(0xFF, " ", 0b1010, " ", 0x10 | 0b1)
 ```
 
 ```output
-6 9 206 6 [μεμ]
-9 μεμ: 3
+7 7 109 4 [meem: ]
+7 meem: 3
 255 10 17
 ```
 

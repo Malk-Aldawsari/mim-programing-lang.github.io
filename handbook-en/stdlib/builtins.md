@@ -104,11 +104,11 @@ print(byte_at("abc", 1))
 how many bytes the text holds in UTF-8 (not how many characters, as len gives), at no cost
 
 ```meem
-print(len("μεμ"), " ", byte_len("μεμ"))
+print(len("meem"), " ", byte_len("meem"))
 ```
 
 ```output
-3 6
+4 4
 ```
 
 ## `byte_slice`
@@ -118,11 +118,11 @@ print(len("μεμ"), " ", byte_len("μεμ"))
 a part of the text by byte positions, a view with no allocation like sub; both ends must fall on a UTF-8 character boundary or it is a runtime error, so the text stays valid. What falls outside the text is clipped to its ends
 
 ```meem
-print(byte_slice("μεμ: 3", 0, 6))
+print(byte_slice("meem: 3", 0, 6))
 ```
 
 ```output
-μεμ
+meem: 
 ```
 
 ## `bytes`
@@ -157,14 +157,14 @@ The last allocator argument is optional (it is recognised by its type): what the
 - 'c_str' takes a str but '…' was found
 
 ```meem
-e = c_str("μεμ")
+e = c_str("meem")
 danger:
     print(from_c_str(e), " ", e[0])
 free(e)
 ```
 
 ```output
-μεμ 206
+meem 109
 ```
 
 ## `cause`
@@ -226,11 +226,11 @@ x = 3, y = 4.5
 does the part appear in the text, or the value in the list, or the key in the map (as has)?
 
 ```meem
-print(contains("Meem", "e"), " ", contains([1, 2], 3), " ", contains({"a": 1}, "a"))
+print(contains("meem", "y"), " ", contains([1, 2], 3), " ", contains({"a": 1}, "a"))
 ```
 
 ```output
-true false true
+false false true
 ```
 
 ## `convert`
@@ -378,11 +378,11 @@ the value in the type 'f64': widening never fails, narrowing outside the range i
 the index of the part's first occurrence in the text (counted in characters, from 0), or the index of the first item equal to the value in the list; nil when it is not there (i64? since 0.11.0, it used to be -1)
 
 ```meem
-print(find("hello world", "wor"), " ", find([5, 7, 9], 9), " ", find([1], 4))
+print(find("hello world", "wel"), " ", find([5, 7, 9], 9), " ", find([1], 4))
 ```
 
 ```output
-6 2 nil
+nil 2 nil
 ```
 
 ## `find_byte`
@@ -392,11 +392,11 @@ print(find("hello world", "wor"), " ", find([5, 7, 9], 9), " ", find([1], 4))
 the index of the part's first occurrence in the text in bytes (from the index `from` if passed), or nil when it is not there
 
 ```meem
-print(find_byte("μεμ: 3", ":"), " ", find_byte("μεμ", "x"))
+print(find_byte("meem: 3", ":"), " ", find_byte("meem", "x"))
 ```
 
 ```output
-6 nil
+4 nil
 ```
 
 ## `fixed_buffer`
@@ -468,7 +468,7 @@ exit code: 2
 [semantic error E0440] line 3:15 - argument number 1 to 'len' is of type 'str?' and may be nil
    3 |     print(len(from_c_str(e)))
      |               ^
-  hint: the value may be nil: check it first with  if x != nil:  (inside the block it has its own type), or give a fallback  x iferr value
+  hint: the value may be nil: check it first with  if x != nil:  (inside the block it has its own type), or give it a value before using it
 ```
 
 ## `has`
@@ -645,11 +645,11 @@ turns Latin letters into lower case
 The last allocator argument is optional (it is recognised by its type): what the builtin builds is allocated from it, and otherwise from the default one.
 
 ```meem
-print(lower("MEEM μεμ"))
+print(lower("MEEM meem"))
 ```
 
 ```output
-meem μεμ
+meem meem
 ```
 
 ## `message`
@@ -686,7 +686,7 @@ ends the program with a runtime error (exit code 3) and its message: for a progr
 
 ```meem
 print("before")
-panic("stop here")
+panic("stopped here")
 ```
 
 ```error
@@ -694,15 +694,15 @@ exit code: 3
 --- stdout ---
 before
 --- stderr ---
-[runtime error] line 2:1 - stop here
-  panic("stop here")
+[runtime error] line 2:1 - stopped here
+  panic("stopped here")
 ```
 
 ## `parse`
 
 **Form:** `parse(text, type)`
 
-reads the text as a number of the written type (i64, u8, f64...): !type, with error.InvalidFormat for text that is not a number, and error.OutOfRange for a number that does not fit in it
+reads the text as a number of the written type (i64, u8, f64...) and returns (type, error?), with error.InvalidFormat for text that is not a number, and error.OutOfRange for a number that does not fit in it
 
 **Its errors:**
 
@@ -710,11 +710,17 @@ reads the text as a number of the written type (i64, u8, f64...): !type, with er
 - 'parse' reads text, not '…'
 
 ```meem
-print((parse("42", i64) iferr 0) + 1, " ", parse("x", i64) iferr -1, " ", parse("300", byte) iferr 0, " ", parse("2.5", f64) iferr 0.0)
+n, err = parse("42", i64)
+if err != nil:
+    n = 0
+bad, err = parse("s", i64)
+if err != nil:
+    bad = -1
+print(n + 1, " ", bad)
 ```
 
 ```output
-43 -1 0 2.5
+43 -1
 ```
 
 ## `print`
@@ -833,11 +839,11 @@ The last allocator argument is optional (it is recognised by its type): what the
 - the text to replace in 'replace' cannot be empty
 
 ```meem
-print(replace("cat and cat", "cat", "dog"))
+print(replace("a cat and a cat", "cat", "dog"))
 ```
 
 ```output
-dog and dog
+a dog and a dog
 ```
 
 ## `reset`
@@ -956,7 +962,7 @@ struct person:
     age i64
 func min(a person, b person) bool:
     return a.age < b.age
-n = [person("Ali", 30), person("Mona", 25), person("Sara", 30)]
+n = [person("Alice", 30), person("Mona", 25), person("Sarah", 30)]
 sort_by(n, min)
 for sh in n:
     print(sh.name, " ", sh.age)
@@ -964,8 +970,8 @@ for sh in n:
 
 ```output
 Mona 25
-Ali 30
-Sara 30
+Alice 30
+Sarah 30
 ```
 
 ## `split`
@@ -995,7 +1001,7 @@ print(split("a,b,,c", ","))
 does the text start with the prefix? (an empty prefix: true)
 
 ```meem
-print(starts_with("hello", "he"), " ", starts_with("hello", "llo"))
+print(starts_with("hello", "hel"), " ", starts_with("hello", "lo"))
 ```
 
 ```output
@@ -1035,13 +1041,16 @@ The last allocator argument is optional (it is recognised by its type): what the
 - 'str_from_bytes' takes a slice[byte], not '…'
 
 ```meem
-sh = bytes("μεμ")
-print(str_from_bytes(sh) iferr "?")
+sh = bytes("meem")
+value, err = str_from_bytes(sh)
+if err != nil:
+    value = "?"
+print(value)
 free(sh)
 ```
 
 ```output
-μεμ
+meem
 ```
 
 ## `sub`
@@ -1111,10 +1120,11 @@ print("[", trim("  text  \n"), "]")
 
 **Form:** `try_alloc(type, count[, allocator])`
 
-like alloc, but it returns !slice: error.OutOfMemory when the allocation fails, instead of the runtime error
+like alloc, but it returns (slice, error?): error.OutOfMemory when the allocation fails, instead of the runtime error
 
 ```meem
-sh = try_alloc(i64, 4) iferr e:
+sh, e = try_alloc(i64, 4)
+if e != nil:
     panic("out of memory")
 print(len(sh))
 free(sh)
@@ -1192,11 +1202,11 @@ turns Latin letters into upper case
 The last allocator argument is optional (it is recognised by its type): what the builtin builds is allocated from it, and otherwise from the default one.
 
 ```meem
-print(upper("Meem μεμ"))
+print(upper("Meem meem"))
 ```
 
 ```output
-MEEM μεμ
+MEEM MEEM
 ```
 
 ## `values`

@@ -33,7 +33,13 @@ a = Signal.red
 for step in range(0, 4):
     print(step, ": ", a, " (", i64(a), ")")
     a = next(a)
-print(Signal(1) iferr Signal.red, " ", Signal(9) iferr Signal.red)
+value, err = Signal(1)
+if err != nil:
+    value = Signal.red
+value2, err = Signal(9)
+if err != nil:
+    value2 = Signal.red
+print(value, " ", value2)
 ```
 
 ```output
@@ -47,19 +53,19 @@ yellow red
 `for` over an enum, and a map key of it (since 0.8.0):
 
 ```meem
-enum Day:
-    saturday
-    sunday
-    monday
+enum day:
+    seven
+    one
+    two
 
-hours map[Day, i64] = {}
-for d in Day:
-    hours[d] = 8 - i64(d)
-print(hours, " ", hours[Day.sunday])
+hours map[day, i64] = {}
+for i in day:
+    hours[i] = 8 - i64(i)
+print(hours, " ", hours[day.one])
 ```
 
 ```output
-{saturday: 8, sunday: 7, monday: 6} 7
+{seven: 8, one: 7, two: 6} 7
 ```
 
 
@@ -67,22 +73,25 @@ print(hours, " ", hours[Day.sunday])
 **Member values and the enum's width** (since 0.14.0). `enum Name: u8` sets its width (a sized integer type; with no width, `i32`), and `member = 5` its value (an integer literal, negative or hexadecimal); a member with no value takes its position, or the previous value + 1 after a member with a value (like C). An enum is stored as its member's value: `i64(l)` is the value, `Color(n)` goes by the value, and `for` goes in definition order; an enum can be a field in a `cstruct` (binary files and C).
 
 ```meem
-enum Status: u16
-    ok = 200
-    not_found = 404
+enum state: u16
+    done = 200
+    NotFound = 404
     server_error = 500
-enum Direction: i8
+enum dir: i8
     left = -1
     middle
     right
-s = Status.not_found
-print(s, " ", i64(s), " ", size_of(Status), " ", Status(500) iferr Status.ok)
-for a in Direction:
+hh = state.NotFound
+value, err = state(500)
+if err != nil:
+    value = state.done
+print(hh, " ", i64(hh), " ", size_of(state), " ", value)
+for a in dir:
     print(a, " = ", i64(a))
 ```
 
 ```output
-not_found 404 2 server_error
+NotFound 404 2 server_error
 left = -1
 middle = 0
 right = 1
@@ -109,24 +118,24 @@ exit code: 2
 **The tagged union** (since 0.15.0). If you add fields after a member's name, `member(name type, ...)`, the enum becomes «tagged»: each member carries different data. It is built with `Enum.member(value, ...)` and unpacked with `case Enum.member(binding, ...):`. The tag is always i64 (the width of a tagged enum cannot be set). A member with no fields is written in `case` with no parentheses. A tagged enum cannot refer to itself by value (use `pointer[...]`).
 
 ```meem
-enum Shape:
+enum shape:
     circle(radius f64)
-    rect(width f64, height f64)
+    rect(z f64, t f64)
     point_only
 
-func area(s Shape) f64:
-    match s:
-        case Shape.circle(r):
-            return 3.14159 * r * r
-        case Shape.rect(w, h):
-            return w * h
-        case Shape.point_only:
+func area(sh shape) f64:
+    match sh:
+        case shape.circle(radius):
+            return 3.14159 * radius * radius
+        case shape.rect(z, t):
+            return z * t
+        case shape.point_only:
             return 0.0
     return 0.0
 
-print(area(Shape.circle(1.0)))
-print(area(Shape.rect(3.0, 4.0)))
-print(area(Shape.point_only))
+print(area(shape.circle(1.0)))
+print(area(shape.rect(3.0, 4.0)))
+print(area(shape.point_only))
 ```
 
 ```output

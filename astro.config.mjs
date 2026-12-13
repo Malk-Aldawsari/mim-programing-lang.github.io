@@ -24,6 +24,9 @@ const removed = {
   '/docs/performance/': '/docs/understand/compare/',
   '/docs/whats-new/': '/docs/changelog/',
   '/docs/memory/refcount/': '/docs/memory/',
+  // Guides to the error forms removed in 0.19.
+  '/docs/migration/errors/': '/docs/migration/to-0-19/',
+  '/docs/migration/to-0-11/': '/docs/migration/to-0-19/',
   '/license/en/': '/license/',
   // The earlier Meem License's Arabic text; Meem is Apache-2.0 now.
   '/license/arabic/': '/license/',

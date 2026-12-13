@@ -31,12 +31,12 @@ Calling an expression (since 0.8.0): an element of a list of functions, a field 
 
 <HBExample id="language/05-functions.md#2" />
 
-**Function pointers that return `!T`** (since 0.14.0): `func(i64) !i64` as the type of a variable, a field, a parameter or a map value, and a call through it gives a `!T` handled with `try` or `iferr`. Matching is exact about failing (an `i64` function cannot be assigned to `func(i64) !i64`), and an external function cannot be taken as a value.
+**Pointers to functions that may fail** (since 0.14.0, and in the 0.19.0 form): `func(i64) (i64, error?)` as the type of a variable, a field, a parameter or a map value, and a call through it is unpacked and checked like any call (`value, err = f(5)`). Matching is exact about failing (an `i64` function cannot be assigned to `func(i64) (i64, error?)`), and an external function cannot be taken as a value.
 
 <HBExample id="language/05-functions.md#3" />
 
 **Known limits.** No default parameter values (except the last allocator), and no named arguments (except to build structs). No closures over variables.
-A function pointer to an external function is not available (after 1.0).
+A generic function pointer (one whose parameter type is itself a type parameter) comes after 1.0.
 
 **Possible errors.**
 

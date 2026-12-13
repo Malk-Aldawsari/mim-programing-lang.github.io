@@ -15,30 +15,47 @@
 الشرح الموسّع وأمثلته في [../../stdlib.md](../../stdlib.md). ما ينقص لـ1.0 في [../../v1-readiness.md](../../v1-readiness.md)
 القسم 2. لا JSON ولا شبكة ولا تشغيل أوامر قبل 1.0.
 
-**الدوال التي تحجز** تأخذ المخصص آخر وسيط اختيارياً. **ما قد يفشل** (تحويل نص إلى عدد، الملفات) يرجع `!kind`
-ويُعالَج بـ`try` أو `iferr` ([../language/13-errors.md](../language/13-errors.md)).
+**الدوال التي تحجز** تأخذ المخصص آخر وسيط اختيارياً. **ما قد يفشل** (تحويل نص إلى عدد، الملفات) يرجع `(kind, error?)`
+أو `error?` وحده، ويُفحص خطؤه ([../language/13-errors.md](../language/13-errors.md)).
 
-**الملف المفتوح: القارئ والكاتب** (منذ 0.14.0، في `fs`). `open_read` و`open_write` و`open_append` ترجع مقبضاً مرجعياً (`Reader` أو `Writer`) يُغلق بـ `fs.close`؛ و`read_line` ترجع السطر بلا نهايته أو `nil` عند نهاية الملف؛ و`write`/`write_line` تدمج قيمها كـ `concat` (لا قوائم ولا هياكل)؛ والبايتات بـ `read_bytes`/`write_bytes` في `slice[byte]`. الاستعمال بعد الإغلاق بأي اسم خطأ تشغيل `E0494`. وفي `os`: `last_error()` لدوال C عبر `extern`.
+**الملف المفتوح: القارئ والكاتب** (منذ 0.14.0، في `fs`). `open_read` و`open_write` و`open_append` ترجع مقبضاً مرجعياً (`Reader` أو `Writer`) يُغلق بـ `fs.close`؛ و`next_line` ترجع السطر بلا نهايته أو `nil` عند نهاية الملف (كانت `read_line` حتى 0.19.0)؛ و`write`/`write_line` تدمج قيمها كـ `concat` (لا قوائم ولا هياكل)؛ والبايتات بـ `read_bytes`/`write_bytes` في `slice[byte]`. الاستعمال بعد الإغلاق بأي اسم خطأ تشغيل `E0494`. وفي `os`: `last_error()` لدوال C عبر `extern`.
 
 ```ميم
 import fs
-func aktb_thm_aqra(path str) !i64:
-    k = try fs.open_write(path)
-    try fs.write_line(k, "سطر ", 1)
-    try fs.write_line(k, "سطر ", 2)
-    try fs.close(k)
-    q = try fs.open_read(path)
+func write_then_read(path str) (i64, error?):
+    k, err = fs.open_write(path)
+    if err != nil:
+        return err
+    err = fs.write_line(k, "line ", 1)
+    if err != nil:
+        return err
+    err = fs.write_line(k, "line ", 2)
+    if err != nil:
+        return err
+    err = fs.close(k)
+    if err != nil:
+        return err
+    q, err = fs.open_read(path)
+    if err != nil:
+        return err
     closure fs.close(q)
     count_ = 0
     while true:
-        line = try fs.read_line(q)
+        line, err = fs.next_line(q)
+        if err != nil:
+            return err
         if line == nil:
             stop
         closure free(line)
         count_ += 1
-    try fs.remove_file(path)
-    return count_
-print(aktb_thm_aqra("مثال_الكتاب.txt") iferr -1)
+    err = fs.remove_file(path)
+    if err != nil:
+        return err
+    return count_, nil
+value, err = write_then_read("handbook_example.txt")
+if err != nil:
+    value = -1
+print(value)
 ```
 
 ```الناتج
@@ -54,11 +71,14 @@ print(aktb_thm_aqra("مثال_الكتاب.txt") iferr -1)
 ```ميم
 import collections
 k = collections.stack_of([1, 2, 3])
-print(collections.top(k) iferr -1, " ", collections.stack_len(k))
+value = collections.top(k)
+if value == nil:
+    value = -1
+print(value, " ", collections.stack_len(k))
 collections.free_stack(k)
 
-c = collections.set_of(["الف", "باء", "الف"])
-print(collections.set_len(c), " ", collections.set_has(c, "باء"))
+c = collections.set_of(["alef", "bah", "alef"])
+print(collections.set_len(c), " ", collections.set_has(c, "bah"))
 collections.free_set(c)
 ```
 

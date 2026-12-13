@@ -1,14 +1,18 @@
 errors:
     DivisionByZero
 
-func div(a i64, b i64) !i64:
+func div(a i64, b i64) (i64, error?):
     if b == 0:
         return error.DivisionByZero
-    return a / b
+    return a / b, nil
 
-print(div(10, 2) iferr -1)
-print(div(10, 0) iferr -1)
-n = div(7, 0) iferr e:
-    print("failed: ", e)
-    0
+n, err = div(10, 2)
+if err != nil:
+    print("failed: ", err)
+print(n)
+
+n, err = div(10, 0)
+if err != nil:
+    print("failed: ", err)
+    n = -1
 print(n)

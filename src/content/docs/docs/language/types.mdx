@@ -38,17 +38,17 @@ no single type holds is a compile error** (an integer and a float: `f64(x) / 2`)
 
 The old unsized integer and float types **were removed** (since 0.12.0, `E0456`): you write the size (`i64` and `f64` most of the time). All the sizes are full value
 types: a variable, a parameter, a return value, a field, an element of a list, map or array, and a map key (the integers). Reading a string as a number is
-`parse(n, i64) iferr 0`.
+`value, err = parse(n, i64)` and then a check of `err`.
 
 <HBExample id="language/02-types.md#1" />
 
 **The optional type** (since 0.11.0). `T?` is a value of `T` or `nil`, and it is not used as a `T` before it is checked:
 - `if x != nil:` inside the block `x` has type `T`; and after `if x == nil:` followed by `return`/`stop`/`skip`/`panic`, so it does too;
   and inside `while x != nil:` the loop. Narrowing works for a variable or a parameter, and an assignment of a value that may be nil cancels it.
-- `x iferr fallback` is its value or the fallback; and `x iferr:` followed by a block whose last line is the fallback or a jump.
+- A fallback is written out: `if x == nil:` and then `x = fallback`.
 - `print(x)` prints the value or `nil`. A `T?` field of a struct with no value starts as `nil`.
-- **`==` between two optional values is a compile error** (`E0537` since 0.17.3): narrow the type first (`if x != nil:`), or compare
-  after the fallback (`(x iferr 0) == (y iferr 0)`). Comparing with `nil` itself is supported.
+- **`==` between two optional values is a compile error** (`E0537` since 0.17.3): narrow the type first (`if x != nil:`), or give
+  each of them its value before the comparison. Comparing with `nil` itself is supported.
 - What returns an absence in the library: `find` (`i64?`), `read_line()` (`str?`: nil at the end of input), and `os.env` and `from_c_str` (`str?`).
 - Structs and tuples can be optional since 0.14.0 (`point?`); arrays and slices cannot. Pointers accept `nil` with no `?` (like C pointers).
 
@@ -58,7 +58,7 @@ types: a variable, a parameter, a return value, a field, an element of a list, m
 
 <HBExample id="language/02-types.md#3" />
 
-**Tuples and multiple return values** (since 0.14.0, `design-types-survey.md` section 3 in the compiler repository). A tuple is a struct with no name, with named, typed fields: `(quotient i64, remainder i64)`, two fields or more. It is written as a type wherever a type is written (a return type, a variable `p (x i64, y i64) = (3, 4)`, a parameter, an element of a list or map), and its value `(a, b)` takes its type from where it is. It is unpacked with `q, r = f()` (and `_` for a field you do not want), and in `for (x, y) in ...`; a field is read with `n.quotient`, and it prints as `(quotient: 3, remainder: 1)`. Two tuples with the same names and types in the same order are one type. With `!T`: `func f() !(a i64, b i64)`, `q, r = try f()` and `f() iferr (0, 0)`.
+**Tuples and multiple return values** (since 0.14.0, `design-types-survey.md` section 3 in the compiler repository). A tuple is a struct with no name, with named, typed fields: `(quotient i64, remainder i64)`, two fields or more. It is written as a type wherever a type is written (a return type, a variable `p (x i64, y i64) = (3, 4)`, a parameter, an element of a list or map), and its value `(a, b)` takes its type from where it is. It is unpacked with `q, r = f()` (and `_` for a field you do not want), and in `for (x, y) in ...`; a field is read with `n.quotient`, and it prints as `(quotient: 3, remainder: 1)`. Two tuples with the same names and types in the same order are one type. With an error (0.19.0): `func f() (a i64, b i64, error?)` and `q, r, err = f()`, then a check of `err`.
 
 <HBExample id="language/02-types.md#4" />
 
@@ -68,9 +68,14 @@ types: a variable, a parameter, a return value, a field, an element of a list, m
 
 <HBExample id="language/02-types.md#6" />
 
-**Strings by the byte** (since 0.14.0): `len`, `sub`, `find` and `n[f]` work by character, for a string as a value; `byte_len`, `byte_at`, `byte_slice` (a view, cut on a UTF-8 character boundary) and `find_byte` work by the byte, for a string as data, and `bytes` and `str_from_bytes` convert between a string and `slice[byte]`. Numbers can also be written in hexadecimal `0xFF` and binary `0b1010`.
+**A string holds any language** (0.19.1). The keywords and the library are English, and what is between the quotes is
+**full UTF-8**; `len` counts characters, not bytes:
 
 <HBExample id="language/02-types.md#7" />
+
+**Strings by the byte** (since 0.14.0): `len`, `sub`, `find` and `n[f]` work by character, for a string as a value; `byte_len`, `byte_at`, `byte_slice` (a view, cut on a UTF-8 character boundary) and `find_byte` work by the byte, for a string as data, and `bytes` and `str_from_bytes` convert between a string and `slice[byte]`. Numbers can also be written in hexadecimal `0xFF` and binary `0b1010`.
+
+<HBExample id="language/02-types.md#8" />
 
 **Generic types** (since 0.15.0 for functions, and 0.16.0 for structs and enums) and traits (since 0.17.0) are in
 [Generics: functions, structs and enums](/docs/language/generics/): `struct Pair[A, B]:`, `enum Result[T]:`, `func max[T](...)`, `trait` and `impl`.
@@ -83,4 +88,4 @@ counts from its start; to go through the whole string, use `for c in n` (`string
 
 **Possible errors.**
 
-<HBExample id="language/02-types.md#8" />
+<HBExample id="language/02-types.md#9" />

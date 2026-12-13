@@ -1,86 +1,101 @@
 ---
-title: "Dealing with errors"
-description: "!T, try, iferr and err_closure in Meem, the difference between a handled error and a runtime error (code 3), and the system's limits in 0.17.1, told plainly."
-keywords: ["error", "errors", "error handling", "try", "else", "exit code", "runtime error", "iferr", "err_closure"]
+title: "Error handling"
+description: "Simple, explicit error handling in Meem: a function returns its error as a value, the caller checks it with if err != nil, and a forgotten error is a compile error."
+keywords: ["error", "errors", "error handling", "error?", "err", "nil", "exit code", "runtime error"]
 ---
 
 import Example from '../../../../components/Example.astro';
 import HBExample from '../../../../components/HBExample.astro';
 
-**In short:** Meem has two kinds of errors. A **handled error** is a value returned by a function that can fail (`!T`), and you must handle it at compile time. A **runtime error** (an index outside a list, division by zero, overflow) is a fault in the program: it cannot be handled, and it ends the program with code 3.
+**In short:** an error is an ordinary value. A function that may fail returns it last, the caller checks it with `if err != nil`, and the compiler refuses a program that forgets. Nothing is thrown, and there is no hidden path through your code.
 
-<figure class="diagram">
-<svg viewBox="0 0 640 250" role="img" aria-label="Diagram: a function returns !T; either try passes the error to its caller, or iferr handles it on the spot; an error that reaches the top level unhandled ends the program with code 3" xmlns="http://www.w3.org/2000/svg" direction="ltr" font-family="inherit" font-size="15">
-  <rect x="400" y="20" width="220" height="56" rx="10" fill="none" stroke="currentColor" stroke-width="2"/>
-  <text x="510" y="44" text-anchor="middle" fill="currentColor">A function returning !i64</text>
-  <text x="510" y="65" text-anchor="middle" fill="currentColor" font-size="12">Success: the value · failure: error.Name</text>
-  <rect x="400" y="150" width="220" height="70" rx="10" fill="none" stroke="currentColor" stroke-width="2"/>
-  <text x="510" y="176" text-anchor="middle" fill="currentColor">n = f() iferr 0</text>
-  <text x="510" y="200" text-anchor="middle" fill="currentColor" font-size="12">Handled here; the program goes on</text>
-  <rect x="140" y="150" width="220" height="70" rx="10" fill="none" stroke="currentColor" stroke-width="2"/>
-  <text x="250" y="176" text-anchor="middle" fill="currentColor">n = try f()</text>
-  <text x="250" y="200" text-anchor="middle" fill="currentColor" font-size="12">Goes up to the caller</text>
-  <rect x="20" y="20" width="220" height="56" rx="10" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="6 4"/>
-  <text x="130" y="44" text-anchor="middle" fill="currentColor">Top level, unhandled</text>
-  <text x="130" y="65" text-anchor="middle" fill="currentColor" font-size="12">«Unhandled error», code 3</text>
-  <line x1="510" y1="76" x2="510" y2="140" stroke="currentColor" stroke-width="2"/>
-  <polygon points="505,140 510,150 515,140" fill="currentColor"/>
-  <line x1="450" y1="76" x2="300" y2="142" stroke="currentColor" stroke-width="2"/>
-  <polygon points="303,136 290,146 307,146" fill="currentColor"/>
-  <line x1="200" y1="150" x2="150" y2="86" stroke="currentColor" stroke-width="2"/>
-  <polygon points="145,92 146,78 156,88" fill="currentColor"/>
-</svg>
-<figcaption>A handled error has two paths: it is handled on the spot with `iferr`, or it goes up with `try`. One that reaches the top level unhandled ends the program with code 3.</figcaption>
-</figure>
+## Return an error
 
-## The four words
+Put `error?` last in the return type. Return `error.Name` on failure, and the value with `nil` on success:
 
-- **`!T`** in a function's signature: it can fail. When it fails it returns `error.name` (error.name), and your error names live in an `errors:` block.
-- **`iferr`** (else): `f() iferr 0` is a fallback value, and `f() iferr e:` followed by a block gives `e` as the error's name (with `match e` to tell errors apart); the last line of the block is the fallback value.
-- **`try`** (try): inside a `!T` function, it passes the failure to the caller. At the top level, it ends the program with code 3 if it fails.
-- **`err_closure`** (defer on error): clean-up that runs only if the function exits with an error, and before the `closure` declared before it:
+| Signature | Meaning |
+|---|---|
+| `func f() (i64, error?):` | Returns a number, and may fail |
+| `func g() error?:` | Returns nothing else, and may fail |
+| `func h() i64:` | Never fails |
 
-<Example file="guide/err_closure.me" title="closure and err_closure" />
+Your own error names go in an `errors:` block:
 
-Forgetting to handle a failure is a **compile error**, so no program reaches run time with a failure you have not decided what to do with:
+<Example file="lessons/errors_values.me" title="Return an error, and check it" />
 
-<Example file="lessons/errors_unhandled.me" title="A !i64 result left unhandled" />
+## Check it
 
-And the reference handbook's full example:
+Take the value and the error together, then decide:
 
-<HBExample id="language/13-errors.md#1" section="Error handling" />
+```meem
+n, err = parse("42", i64)
+if err != nil:
+    n = 0          // a fallback, a message, or an early exit: your choice
+print(n)
+```
 
-## A runtime error is not a handled error
+## Pass it on
 
-Division by zero, an index outside a list, and overflowing the type's width are programming mistakes: `iferr` does not catch them, and they end the program with code 3, an ID and a line. **And `closure` does not run when they happen**, so a temporary file that was going to be deleted stays on disk:
+`return err` hands the failure to the caller, with its message and its cause:
+
+<Example file="lessons/errors_pass.me" title="Passing an error to the caller" />
+
+At the top level of a program, `return err` ends it with exit code 3 and prints the error, where it was raised, and every place that passed it on.
+
+## Drop it on purpose
+
+When a failure does not matter, say so with `_`:
+
+<Example file="lessons/errors_ignore.me" title="Dropping an error is visible" />
+
+## You cannot forget it
+
+An error that is neither checked nor dropped is a **compile error**, not a warning:
+
+<Example file="lessons/errors_unchecked.me" title="The error is taken and never checked" />
+
+So is using the result as if the call could not fail:
+
+<Example file="lessons/errors_unhandled.me" title="The error is not taken at all" />
+
+Calling the function on a line of its own, or writing over an error that has not been checked, is refused the same way.
+
+## Tell errors apart
+
+`match err` gives each error its own branch, with `case nil` for success and `case _` for the rest:
+
+<HBExample id="language/13-errors.md#8" section="When the errors differ: `match`" />
+
+## Add context
+
+`with` attaches a message, and `from` keeps the error that came before:
+
+<HBExample id="language/13-errors.md#9" section="What an error carries" />
+
+## Clean up
+
+`closure` runs when the function is left, whether it succeeded or failed. What belongs to the failure path alone is written there, before `return`:
+
+<Example file="guide/errors_cleanup.me" title="closure runs on both paths" />
+
+## The value on failure
+
+Beside an error, the value is the zero of its type: `0`, `0.0`, `false`, `""`, or a struct with zero fields. Lists and maps are the exception, because nothing is allocated for them: reading one before its error is checked is compile error [E0560](/docs/errors/catalog/#E0560), or runtime error [E0559](/docs/errors/catalog/#E0559) when the compiler cannot prove the order.
+
+## Runtime errors are different
+
+Division by zero, an index outside a list, and integer overflow are programming mistakes. They are not values and cannot be handled: they end the program with code 3, an ID and a line. **`closure` does not run when they happen**, so a temporary file that was going to be deleted stays on disk:
 
 <Example file="guide/runtime_error.me" title="closure does not run on a runtime error" />
 
-## What changed since 0.10.0
-
-This page listed seven limits in 0.10.0, and most of them are solved:
-
-| In 0.10.0 | Now |
-|---|---|
-| An error is a name without data | An error has context (since 0.11.0): `return error.name with values` attaches a message, and the library's errors carry the path and the system error number, or the bad text |
-| One error set | An error set in the signature is optional: `!{NotFound, PermissionDenied} str`, and a `match` that misses a case is error [E0449](/docs/errors/catalog/#E0449), which names it |
-| No chain and no cause | `from e` (because of) keeps the earlier error, and `cause(e)` reads it (since 0.11.0) |
-| No trace | «raised in» with the place of the first `return` that returned it, in every mode, and «then» for each `try` it passed through in a direct run and `build --debug` (since 0.11.0) |
-| `closure` does not accept `iferr` | `closure close(m) iferr e:` and `closure try` are accepted (since 0.11.0) |
-| A function pointer cannot return `!T` | `func(str) !i64` is a function pointer type (since 0.14.0) |
-| `errno` from C is not available | `os.last_error()` and `errno(e)` (since 0.14.0) |
-
-## Limits in 0.17.1
+## Limits
 
 | Limit | What it means |
 |---|---|
 | The context is a message, not typed data | What is attached to an error is text and a cause, not a value of a type you choose |
-| The context store is fixed | 64 errors: an error stored and then followed by 64 newer ones keeps its name, and its context becomes «no longer available»; copy `message(e, m)` if you want it kept |
-| A function pointer's error set | It is accepted in the type, and its containment is not checked: a call through the pointer has an open set |
-| A runtime error is not a value | It ends the program with code 3, and `closure` does not run (above) |
-
-**The strength:** handling is enforced at compile time with three short words, `err_closure` runs in the right order across functions, the successful path costs nothing, and the error context sits in a fixed store with no allocation on the failure path. For ease and safety it is close to Zig; for expressiveness it is weaker than Rust, because what is attached to an error is text, not typed data.
+| The context store is fixed | 64 errors: an error followed by 64 newer ones keeps its name, and its message becomes «no longer available»; copy `message(err, m)` to keep it |
+| A call through a function pointer | Its set of errors is open, so `match err` needs `case _` |
 
 ## See also
 
-[Lesson 16: error handling](/learn/errors/) · [Error handling in the reference](/docs/language/errors/) · [Error catalog](/docs/errors/catalog/) · [Migrating to error handling](/docs/migration/errors/)
+[Lesson 16: error handling](/learn/errors/) · [Error handling in the reference](/docs/language/errors/) · [Error catalog](/docs/errors/catalog/) · [Migrating from 0.18](/docs/migration/to-0-19/)

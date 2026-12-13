@@ -21,8 +21,8 @@ The file has two deliberately bad lines: a line with missing fields (9), and a l
 
 ## Step by step
 
-1. **Parsing a line:** `parse_line` returns `!Record` (it used to be called `parse`, which became the name of a builtin in 0.12.0). It splits the line with `split(line, ",")`, and returns its error `MissingFields` if there are not five fields. Converting the numbers with `try parse(field, i64)` (and `f64` for the price) passes on `InvalidFormat` if a field is not a number.
-2. **A bad line does not stop the program:** `parse_line(line) iferr e:` counts the bad line, keeps a description of the first one, then `skip` moves to the next line.
+1. **Parsing a line:** `parse_line` returns `(Record, error?)` (it used to be called `parse`, which became the name of a builtin in 0.12.0). It splits the line with `split(line, ",")`, and returns its error `MissingFields` if there are not five fields. Converting the numbers with `parse(field, i64)` (and `f64` for the price) and `return err` passes on `InvalidFormat` if a field is not a number.
+2. **A bad line does not stop the program:** the `if err != nil:` after `parse_line(line)` counts the bad line, keeps a description of the first one, then `skip` moves to the next line.
 3. **Totalling:** the map `regions` keeps each region's position in the list `table`, and a fixed array `months` of 13 slots totals the revenue for each month.
 4. **Sorting and printing:** `sort_by` by revenue, and `math.format_float` to two decimal places.
 
@@ -34,5 +34,5 @@ The file has two deliberately bad lines: a line with missing fields (9), and a l
 
 ## What we learned
 
-- `iferr e:` with `skip` makes «a bad line» an ordinary case that is counted, not an exception that stops everything.
+- `if err != nil:` with `skip` makes «a bad line» an ordinary case that is counted, not an exception that stops everything.
 - A fixed array (`array[f64, 13]`) suits a known number of slots, and allocates nothing from the heap.

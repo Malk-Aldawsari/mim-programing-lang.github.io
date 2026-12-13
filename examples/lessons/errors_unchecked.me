@@ -1,0 +1,8 @@
+func half(n str) (i64, error?):
+    value, err = parse(n, i64)
+    if err != nil:
+        return err
+    return value / 2, nil
+
+n, err = half("8")
+print(n)

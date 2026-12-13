@@ -1,6 +1,6 @@
 ---
-// The home page: a short title and one sentence, a real example with its output, four features, and installing in
-// two lines. The example is run (and built) with the real compiler at build time like every other example.
+// The home page: a short title and one sentence, a real example with its output, four features, error handling with its
+// own example, and installing in two lines. The examples are run (and built) with the real compiler at build time like every other example.
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { Code } from '@astrojs/starlight/components';
@@ -9,15 +9,21 @@ import downloads from '../data/downloads.json';
 
 interface Props {
   example: string;
+  errorsExample: string;
 }
-const { example } = Astro.props;
+const { example, errorsExample } = Astro.props;
 
 // The build runs from the project root.
 const logoPath = path.resolve('brand/language-logo.svg');
 const logo = existsSync(logoPath) ? readFileSync(logoPath, 'utf8').replace(/<\?xml[^>]*\?>/, '') : null;
 
-const ex = examples.find((e) => e.id === example);
-if (!ex) throw new Error(`Unknown example «${example}» (a path under examples/).`);
+const find = (id: string) => {
+  const e = examples.find((x) => x.id === id);
+  if (!e) throw new Error(`Unknown example «${id}» (a path under examples/).`);
+  return e;
+};
+const ex = find(example);
+const errorsEx = find(errorsExample);
 
 const compiler = (downloads.products as { id: string; fileName: string; url: string; version: string }[]).find((p) => p.id === 'compiler-linux-x86_64');
 if (!compiler?.url) throw new Error('downloads.json has no compiler link for the install lines.');
@@ -27,7 +33,7 @@ const folder = compiler.fileName.replace(/\.tar\.xz$/, '');
 const features = [
   {
     title: 'Simple syntax',
-    text: 'Indentation instead of braces, 38 keywords, and types written after the name. Compiler errors name the line and column, often with a hint that says what to write instead.',
+    text: 'Indentation instead of braces, 35 keywords, and types written after the name. Compiler errors name the line and column, often with a hint that says what to write instead.',
     href: '/learn/',
     icon: 'M4 7h16M4 12h10M4 17h13',
   },
@@ -66,8 +72,8 @@ const features = [
         <a class="button" href="/download/">Download {compiler.version}</a>
       </div>
       <p class="hero-meta">
-        <a href="/license/">Open source (Apache-2.0)</a> · Source:
-        <a href="https://github.com/Malk-Aldawsari/meem-compiler">meem-compiler</a>,
+        <a href="/license/">Open source (Apache-2.0)</a> · Source:{' '}
+        <a href="https://github.com/Malk-Aldawsari/meem-compiler">meem-compiler</a>,{' '}
         <a href="https://github.com/Malk-Aldawsari/meem-editor">meem-editor</a>
         <br />Beta · Linux x86_64 · <a href="/beta/">What to test</a>
       </p>
@@ -90,6 +96,22 @@ const features = [
         <p>{f.text}</p>
       </a>
     ))}
+  </section>
+
+  <section class="install errors" aria-labelledby="errors-title">
+    <div class="install-text">
+      <h2 id="errors-title">Simple, explicit error handling</h2>
+      <p>
+        An error is an ordinary value: a function returns it, and the caller checks it with <code>if err != nil</code>.
+        Nothing is thrown, and no failure is hidden. Forget to check an error and the program does not compile.
+      </p>
+      <div class="hero-actions">
+        <a class="button" href="/docs/understand/errors/">How errors work</a>
+      </div>
+    </div>
+    <div class="install-code">
+      <Code code={errorsEx.code} lang="meem" title={errorsEx.file} />
+    </div>
   </section>
 
   <section class="install" aria-labelledby="install-title">
@@ -314,6 +336,7 @@ const features = [
   .install h2 {
     margin: 0 0 0.75rem;
     font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+    line-height: 1.25;
     font-weight: 800;
     letter-spacing: -0.02em;
     color: var(--sl-color-white);
