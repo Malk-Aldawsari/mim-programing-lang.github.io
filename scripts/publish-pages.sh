@@ -9,7 +9,7 @@
 #   COMMIT_TRAILER="..."                 a line added to the commit message (optional)
 set -euo pipefail
 
-REPO="${PAGES_REPO:-mim-programing-lang/mim-programing-lang.github.io}"
+REPO="${PAGES_REPO:-Malk-Aldawsari/mim-programing-lang.github.io}"
 URL="https://github.com/$REPO.git"
 root="$(cd "$(dirname "$0")/.." && pwd)"
 dist="$root/dist"

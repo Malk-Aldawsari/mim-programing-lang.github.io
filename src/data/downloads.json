@@ -27,7 +27,7 @@
       "fileName": "meem-editor_0.6.0_amd64.deb",
       "bytes": 78193584,
       "sha256": "e5941192f2ae473520595d5949407898b701db30fbea4407abc98eb08c275282",
-      "url": "https://github.com/mim-programing-lang/mim-programing-lang.github.io/releases/download/v0.18.1/meem-editor_0.6.0_amd64.deb",
+      "url": "https://github.com/Malk-Aldawsari/mim-programing-lang.github.io/releases/download/v0.18.1/meem-editor_0.6.0_amd64.deb",
       "requires": [
         "لينكس x86_64",
         "مكتبة glibc بإصدار 2.35 أو أحدث (بحسب وثيقة الإصدار)",
@@ -44,7 +44,7 @@
       "fileName": "meem-editor_0.6.0_amd64.AppImage",
       "bytes": 146582008,
       "sha256": "37aaa3312a65a8c7a61b3696005c905e346d53f52d8b5a945d4d597e7637e16b",
-      "url": "https://github.com/mim-programing-lang/mim-programing-lang.github.io/releases/download/v0.18.1/meem-editor_0.6.0_amd64.AppImage",
+      "url": "https://github.com/Malk-Aldawsari/mim-programing-lang.github.io/releases/download/v0.18.1/meem-editor_0.6.0_amd64.AppImage",
       "requires": [
         "لينكس x86_64",
         "مكتبة glibc بإصدار 2.35 أو أحدث (بحسب وثيقة الإصدار)",

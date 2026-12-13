@@ -160,7 +160,7 @@ function convert(file, meta) {
       prose
         .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (all, label, target, at) => (inCode(at) ? all : rewriteLink(label, target, file)))
         // عنوان مجرد تتبعه علامة ترقيم عربية («…/issues؛»): الربط الآلي يضمّ العلامة إلى الرابط فيكسره. رابط صريح، والعلامة خارجه.
-        .replace(/(^|\s)(https?:\/\/[^\s<>\[\]()]+?)([؛،؟.]*)(?=\s|$)/g, (all, pre, url, punct, at) => (inCode(at) ? all : `${pre}[${url}](${url})${punct}`)),
+        .replace(/(^|\s)(https?:\/\/[^\s<>\[\]()]+?)([؛،؟.;,:!?]*)(?=\s|$)/g, (all, pre, url, punct, at) => (inCode(at) ? all : `${pre}[${url}](${url})${punct}`)),
     );
   }
   return { title, body: out.join('\n').replace(/\n{3,}/g, '\n\n').trim() + '\n' };

@@ -1,7 +1,7 @@
 # النشر على GitHub Pages
 
-الموقع: **https://meemlang.org/**، من المستودع العام `mim-programing-lang/mim-programing-lang.github.io` (مستودع موقع
-المستخدم: يُقدَّم من الجذر بلا مسار فرعي). العنوان `https://mim-programing-lang.github.io/` يحوّل إليه.
+الموقع: **https://meemlang.org/**، من المستودع العام `Malk-Aldawsari/mim-programing-lang.github.io` (مستودع موقع
+المستخدم: يُقدَّم من الجذر بلا مسار فرعي). حساب GitHub اسمه `Malk-Aldawsari` منذ 2026-12 (كان `mim-programing-lang`)، والعنوان `https://mim-programing-lang.github.io/` لم يعد يعمل.
 
 - الفرع `main`: المصدر.
 - الفرع `gh-pages`: الموقع المبني (`dist/` ومعه `.nojekyll`)، إيداع يتيم واحد يُستبدل في كل نشر. منه تقدّم Pages
@@ -30,9 +30,9 @@ scripts/publish-pages.sh
   إلى رسالته. (حتى 2026-12-05 كان السكربت يدفع إيداعاً يتيماً بالقوة؛ منذ ذلك اليوم لـ `gh-pages` تاريخ.)
 - **`CNAME` يبقى في كل نشر.** `public/CNAME` (سطره `meemlang.org`) يُنسخ إلى `dist/CNAME` عند البناء، والسكربت يرفض
   النشر إن غاب: شجرة بلا `CNAME` تفك ربط النطاق في إعدادات Pages. لا تحذف `public/CNAME` ما دام النطاق مربوطاً.
-- النشر يظهر خلال دقيقة أو اثنتين؛ حالته: `gh api repos/mim-programing-lang/mim-programing-lang.github.io/pages/builds/latest`.
+- النشر يظهر خلال دقيقة أو اثنتين؛ حالته: `gh api repos/Malk-Aldawsari/mim-programing-lang.github.io/pages/builds/latest`.
 
-تحديث المصدر: إيداع عادي على `main` ودفعه بلا قوة (`git push https://github.com/mim-programing-lang/mim-programing-lang.github.io.git main`).
+تحديث المصدر: إيداع عادي على `main` ودفعه بلا قوة (`git push https://github.com/Malk-Aldawsari/mim-programing-lang.github.io.git main`).
 لا يُدفع تاريخ المستودع المحلي القديم (فيه بريد شخصي): تُعاد الإيداعات على نسخة من `main` العام بمؤلف noreply.
 `.github` و`src/generated` لا يذهبان إلى المستودع العام.
 
@@ -93,19 +93,19 @@ MEEM_BIN=… npm run examples:record                                           #
 
 إصدار جديد:
 
-1. `gh release create vX.Y.Z <الملفات> SHA256SUMS --repo mim-programing-lang/mim-programing-lang.github.io --title ... --notes ...`
+1. `gh release create vX.Y.Z <الملفات> SHA256SUMS --repo Malk-Aldawsari/mim-programing-lang.github.io --title ... --notes ...`
    (`SHA256SUMS` واحد للملفات كلها).
 2. نزّل كل ملف من رابطه العام وقارن بصمته بـ `sha256sum`.
 3. املأ `src/data/downloads.json` بـ `scripts/make-downloads.mjs` من الملفات نفسها، والرابط بـ `--url`. ملء الخانة من ملف
    منشور يزيل علامتي `disabled` و`note`؛ و`--disabled` يبقي الملف معلناً والرابط مكتوباً معطّلاً (ملف لم يُنشر بعد)
-   (`https://github.com/mim-programing-lang/mim-programing-lang.github.io/releases/download/<الوسم>/<الملف>`).
+   (`https://github.com/Malk-Aldawsari/mim-programing-lang.github.io/releases/download/<الوسم>/<الملف>`).
 4. ابنِ وانشر.
 
 ## صفحة «Try 0.19.2 with us» ورابط البلاغات
 
 `/beta/` (بالإنجليزية منذ 2026-12-05، وفيها قسم «Known issues») مكتوبة أصلاً من `docs/beta-0.9.md` في مستودع المجمّع، وقسم «ما تغيّر منذ 0.10.0» ومشكلاتها المعروفة من `CHANGELOG.md` وملاحظات الإصدارات 0.11.0 إلى 0.17.3 هناك ومن سجل تغييرات المحرر 0.5.0. ورقم الإصدار في الزر `betaVersion` في `site.config.mjs`، وفي شريط الإصدار وجدول المواصفات من `downloads.json` (`src/lib/release.ts`): ما يُطلب اختباره، وقالب البلاغ، وما هو معروف، ومعيار 1.0. رابط
 البلاغات من `links.issues` في `site.config.mjs` (`src/components/IssuesLink.astro`): المستودع العام
-`mim-programing-lang/meem-feedback` (منذ 2026-10-28؛ نماذجه بالعربية، والصفحة تقول إن البلاغ بالإنجليزية مرحّب به؛ فيه README وقالبا «بلاغ خلل» و«اقتراح» في `.github/ISSUE_TEMPLATE/`،
+`Malk-Aldawsari/meem-feedback` (منذ 2026-10-28؛ نماذجه بالعربية، والصفحة تقول إن البلاغ بالإنجليزية مرحّب به؛ فيه README وقالبا «بلاغ خلل» و«اقتراح» في `.github/ISSUE_TEMPLATE/`،
 والبلاغات مفعّلة، وwiki وprojects معطّلان). يظهر في `/beta/` و«حول المشروع» (`Links.astro`) و«دعم ميم». إفراغه يعيد «Soon».
 
 ## التواصل والرخصة
@@ -161,14 +161,14 @@ GitHub Pages لا يتيح رؤوس HTTP مخصصة. لذلك تكتب الخط�
 
 ## النطاق meemlang.org (مربوط منذ 2026-10-23)
 
-ربطه صاحب المشروع من إعدادات Pages. الحالة الآن (`gh api repos/mim-programing-lang/mim-programing-lang.github.io/pages`):
+ربطه صاحب المشروع من إعدادات Pages. الحالة الآن (`gh api repos/Malk-Aldawsari/mim-programing-lang.github.io/pages`):
 `cname: meemlang.org`، والشهادة `approved` لـ `meemlang.org` و`www.meemlang.org`، و`https_enforced: true`.
 
 سجلات DNS عند المسجّل (لا تُغيَّر من هنا):
 
 - `meemlang.org`: أربعة `A` إلى `185.199.108.153` و`185.199.109.153` و`185.199.110.153` و`185.199.111.153`.
   (لا `AAAA`؛ إن أُضيفت فإلى `2606:50c0:8000::153` … `2606:50c0:8003::153`.)
-- `www.meemlang.org`: `CNAME` إلى `mim-programing-lang.github.io`.
+- `www.meemlang.org`: `CNAME` إلى `mim-programing-lang.github.io` (الاسم القديم: يُحدَّث عند مسجّل النطاق إلى `malk-aldawsari.github.io`).
 
 في الموقع: `public/CNAME` و`SITE_URL=https://meemlang.org` (الافتراضي).
 
@@ -178,11 +178,10 @@ GitHub Pages لا يتيح رؤوس HTTP مخصصة. لذلك تكتب الخط�
 curl -sI https://meemlang.org/ | head -1
 curl -s https://meemlang.org/robots.txt
 curl -s https://meemlang.org/sitemap-index.xml | head -3
-curl -sI https://mim-programing-lang.github.io/ | grep -i location   # https://meemlang.org/
 ```
 
 إن فُك الربط (نشر بلا `CNAME` مثلاً): أعد `public/CNAME` وانشر، أو
-`gh api -X PUT repos/mim-programing-lang/mim-programing-lang.github.io/pages -f cname=meemlang.org`.
+`gh api -X PUT repos/Malk-Aldawsari/mim-programing-lang.github.io/pages -f cname=meemlang.org`.
 
 ## الملعب لاحقاً (لم يُنفَّذ شيء منه)
 

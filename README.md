@@ -5,7 +5,7 @@
 **الموقع:** https://meemlang.org/
 
 في الموقع دروس «تعلّم ميم»، والوثائق المرجعية للغة 0.10.0 ومكتبتها القياسية وأخطائها، وتنزيل المجمّع `meem` و«محرر ميم»
-للينكس x86_64 (من [الإصدارات](https://github.com/mim-programing-lang/mim-programing-lang.github.io/releases)).
+للينكس x86_64 (من [الإصدارات](https://github.com/Malk-Aldawsari/mim-programing-lang.github.io/releases)).
 
 ## الرخصة
 
