@@ -1,27 +1,49 @@
 ---
-title: "About"
-description: "What the Meem project is, where it stands, and how to get in touch."
+title: "About Meem"
+description: "Meem is a general-purpose, statically typed, compiled programming language. Why Malk Aldawsari built it, its name, and where it came from."
 template: splash
 ---
 
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import Contact from '../../components/Contact.astro';
-import Links from '../../components/Links.astro';
-import { betaLabelEn } from '../../../site.config.mjs';
 
-Meem is a general-purpose, statically typed language with simple syntax and low-level control: manual memory without a garbage collector, pointers, and calling C. It compiles to small, standalone native executables. The project has two parts: the compiler `meem`, and Meem Editor, an editor with the compiler built in.
+export const logo = readFileSync(path.resolve('brand/language-logo.svg'), 'utf8').replace(/<\?xml[^>]*\?>/, '');
 
-## Status
+{/* The owner's text (2026-12-18), as written; only the page heading became the title above. */}
 
-Meem is in beta before 1.0 (release 0.19.2); what we ask you to test is in [{betaLabelEn}](/beta/). It runs on Linux x86_64; Windows and macOS are not available in 1.0. The [reference documentation](/docs/) describes what is in the compiler today, and nothing that is not.
+Meem is a general-purpose, statically typed, compiled programming language.
 
-## Licence
+## Why I built it
 
-Meem is open source under the [Apache License 2.0](/license/). The source code: [meem-compiler](https://github.com/Malk-Aldawsari/meem-compiler) and [meem-editor](https://github.com/Malk-Aldawsari/meem-editor). The Meem name and logo are covered by the [trademark policy](/license/#trademark-policy).
+I wanted a language that gives programmers real low-level control without giving up safety, and keeps the syntax simple enough to read at a glance. My long-term goal is a complete toolchain: compiler, editor and tools, so you can build and ship to every major platform. Today Meem runs on Linux x86-64; Windows and macOS are on the roadmap after 1.0.
 
-## Contributing
+## The name
 
-<Links />
+<div class="about-name">
+<div class="about-logo" role="img" aria-label="The Meem logo" set:html={logo} />
+<div>
+
+Meem (م) is the Arabic letter my name, Malk, begins with. It is also the language's logo.
+
+</div>
+</div>
+
+## Where it came from
+
+Meem started as an Arabic programming language. Over time I realized that an Arabic-only language would reach very few people, and I did not want the project to die behind a language barrier. So I moved it to English, and kept its identity: the name and the logo.
+
+— Malk Aldawsari
+
+---
 
 ## Contact
 
 <Contact />
+
+<style>{`
+  .about-name { display: flex; gap: 1.25rem; align-items: center; }
+  .about-name p { margin: 0; }
+  .about-logo { flex: 0 0 4.5rem; width: 4.5rem; height: 4.5rem; }
+  .about-logo svg { display: block; width: 100%; height: 100%; }
+`}</style>

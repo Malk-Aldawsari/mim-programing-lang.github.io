@@ -194,7 +194,8 @@
     {
       "pattern": "x86-64",
       "use": "x86_64",
-      "outsideQuotes": true
+      "outsideQuotes": true,
+      "except": ["Today Meem runs on Linux x86-64;"]
     },
     {
       "pattern": "غير مدعومَ?ين|غير متاحين بعد|غير متاحَين بعد",
